@@ -23,7 +23,7 @@
 
 | Phase | Document | Scope | Status |
 | :--- | :--- | :--- | :--- |
-| **Phase 1** | [phase1.md](./phase/phase1.md) | **The 2D website** — full content site (Home, About, Style, Gallery, Combat, optional Quotes), design system with dual theme, EN/ID/ZH i18n, SEO, accessibility, GitHub Pages deploy. No 3D. | **Active — current focus** |
+| **Phase 1** | [phase1.md](./phase/phase1.md) | **The 2D website** — full content site (Home, About, Style, Gallery, Combat, optional Quotes), Frostflake Editorial design system with dual theme + seasonal Christmas/Winter Snow mode, bespoke Nano Banana custom art (`docs/assets/nano/`), EN/ID/ZH i18n, SEO, accessibility, GitHub Pages deploy. No 3D. | **Active — current focus** |
 | **Phase 2** | [phase2.md](./phase/phase2.md) | **3D Model Studio** (`/model/`) — three.js viewer with animations, pose, layers, view, capture, share links; model extraction/optimization pipeline; poster-first loading. | Planned (after Phase 1) |
 | **Phase 3** | [phase3.md](./phase/phase3.md) | **Dating-sim mini-game** (`/sim/`) — PRD only: branching story (ink/inkjs), affection, gifts, endings, reusing the Phase 2 stage. | Future homework / PRD only |
 
