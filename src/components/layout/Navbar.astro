@@ -83,6 +83,21 @@ const navItems = [
 
       <button
         type="button"
+        class="control-pill mode-btn"
+        data-mode-toggle
+        data-light-label={dict.theme.lightMode}
+        data-dark-label={dict.theme.darkMode}
+        aria-label={dict.theme.modeToggleLabel}
+        aria-pressed="false"
+      >
+        <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <span class="control-text" data-mode-label>{dict.theme.lightMode}</span>
+      </button>
+
+      <button
+        type="button"
         class="control-pill theme-btn"
         data-theme-toggle
         data-radiance={dict.theme.radianceShort}
@@ -281,6 +296,11 @@ const navItems = [
   .season-btn[aria-pressed='true'] {
     border-color: var(--accent-soft);
     background: linear-gradient(135deg, rgba(108, 155, 210, 0.16), rgba(216, 162, 94, 0.14));
+  }
+
+  .mode-btn[aria-pressed='true'] {
+    border-color: var(--accent-soft);
+    background: linear-gradient(135deg, rgba(127, 183, 242, 0.2), rgba(223, 192, 134, 0.16));
   }
 
   .theme-swatch {

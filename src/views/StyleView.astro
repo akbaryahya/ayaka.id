@@ -9,8 +9,10 @@ import {
 } from '@/data/outfits';
 import SensuDivider from '@/components/ui/SensuDivider.astro';
 import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
+import GrusNivisSvg from '@/components/ui/GrusNivisSvg.astro';
 
-import heroSanctuary from '@/assets/images/custom/hero-sanctuary-backdrop.jpg';
+import ayakaRadiance from '@/assets/images/custom/ayaka-portrait-radiance.jpg';
+import ayakaSpringbloom from '@/assets/images/custom/ayaka-portrait-springbloom.jpg';
 import springbloomPlate from '@/assets/images/custom/springbloom-botanical-plate.jpg';
 import kamisatoCrest from '@/assets/images/custom/kamisato-frost-crest.jpg';
 
@@ -61,7 +63,7 @@ const dict = getDictionary(locale);
           >
             <div class="outfit-media">
               <Picture
-                src={outfit.id === 'radiance' ? heroSanctuary : springbloomPlate}
+                src={outfit.id === 'radiance' ? ayakaRadiance : ayakaSpringbloom}
                 formats={['avif', 'webp']}
                 widths={[540, 864]}
                 sizes="(max-width: 900px) 100vw, 45vw"
@@ -160,9 +162,15 @@ const dict = getDictionary(locale);
         <span class="eyebrow">{dict.style.crestEyebrow}</span>
         <h2 id="crest-heading">{dict.style.crestTitle}</h2>
         <p class="muted">{pickLocale(OUTFITS[0].motifs, locale)}</p>
-        <div class="svg-specimen">
-          <KamisatoCrestSvg size={54} />
-          <span class="muted">Inline Vector Mon · 6-Vertex Diamond Hexagon & 5-Petal Tsubaki</span>
+        <div class="svg-specimen-row">
+          <div class="svg-specimen">
+            <KamisatoCrestSvg size={50} />
+            <span class="muted">Kamisato Clan Crest · 6-Vertex Hexagon & Tsubaki</span>
+          </div>
+          <div class="svg-specimen svg-specimen-cryo">
+            <GrusNivisSvg size={50} />
+            <span class="muted">Grus Nivis Constellation · Snow Heron (雪鹤座)</span>
+          </div>
         </div>
       </div>
     </article>
@@ -355,16 +363,26 @@ const dict = getDictionary(locale);
     padding: clamp(1.5rem, 3vw, 2.2rem);
   }
 
+  .svg-specimen-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
   .svg-specimen {
     display: inline-flex;
     align-items: center;
-    gap: 0.9rem;
-    padding: 0.75rem 1.1rem;
+    gap: 0.85rem;
+    padding: 0.75rem 1.05rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     background: var(--bg-elevated);
     color: var(--trim-soft);
     font-size: var(--text-xs);
+  }
+
+  .svg-specimen-cryo {
+    color: var(--accent-soft);
   }
 
   .palette-group {

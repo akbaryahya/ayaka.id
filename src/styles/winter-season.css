@@ -66,6 +66,21 @@ html[data-season='winter'] .hero-snowdrift {
   z-index: 3;
 }
 
+html[data-mode='dark'][data-season='winter'] .hero-snowdrift {
+  background: linear-gradient(
+    180deg,
+    rgba(127, 183, 242, 0) 0%,
+    rgba(127, 183, 242, 0.14) 55%,
+    var(--bg) 100%
+  );
+}
+
+html[data-mode='dark'][data-season='winter'] .site-nav {
+  box-shadow:
+    0 1px 0 rgba(166, 206, 248, 0.24) inset,
+    0 10px 30px -16px rgba(127, 183, 242, 0.42);
+}
+
 /* Reduced motion freezes snowfall into a calm frost border frame */
 @media (prefers-reduced-motion: reduce) {
   html[data-season='winter'] .hero-section {

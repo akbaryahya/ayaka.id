@@ -48,7 +48,7 @@ const websiteSchema = {
 ---
 
 <!doctype html>
-<html lang={meta.htmlLang} data-theme="radiance" data-season="default">
+<html lang={meta.htmlLang} data-theme="radiance" data-mode="light" data-season="default">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -89,6 +89,9 @@ const websiteSchema = {
         try {
           var savedTheme = localStorage.getItem('ayaka.theme');
           root.dataset.theme = savedTheme === 'springbloom' ? 'springbloom' : 'radiance';
+
+          var savedMode = localStorage.getItem('ayaka.mode');
+          root.dataset.mode = savedMode === 'dark' ? 'dark' : 'light';
 
           var params = new URLSearchParams(window.location.search);
           var seasonParam = params.get('season');
@@ -196,8 +199,38 @@ const websiteSchema = {
         window.dispatchEvent(new CustomEvent('ayaka:seasonchange', { detail: next }));
       };
 
+      const syncModeButtons = () => {
+        const isDark = root.dataset.mode === 'dark';
+        document.querySelectorAll<HTMLButtonElement>('[data-mode-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(isDark));
+          const label = btn.querySelector('[data-mode-label]');
+          if (label) {
+            label.textContent = isDark
+              ? btn.dataset.darkLabel || 'Moonlit'
+              : btn.dataset.lightLabel || 'Daylight';
+          }
+        });
+      };
+
+      const setMode = (next: 'light' | 'dark') => {
+        root.dataset.mode = next;
+        try {
+          localStorage.setItem('ayaka.mode', next);
+        } catch (_e) {}
+        syncModeButtons();
+        window.dispatchEvent(new CustomEvent('ayaka:modechange', { detail: next }));
+      };
+
       syncThemeButtons();
+      syncModeButtons();
       syncSeasonButtons();
+
+      document.querySelectorAll<HTMLButtonElement>('[data-mode-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = root.dataset.mode === 'dark' ? 'light' : 'dark';
+          setMode(next);
+        });
+      });
 
       document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {

@@ -213,9 +213,9 @@ Verified against official in-game Chinese localization and used consistently by 
 
 A modern Japanese art magazine blended with soft ice crystal and cherry petals. Avoid crowded wiki tables and ads: generous whitespace, thin gold/silver accent rules, frosted-glass cards, editorial type scale.
 
-### 4.2 Dual Theme Switcher (signature feature)
+### 4.2 Dual Theme Switcher & Signature Dark Mode
 
-`[data-theme="radiance"]` (default) and `[data-theme="springbloom"]` on `<html>`, set before first paint from `localStorage` (`ayaka.theme`), toggled in the navbar.
+`[data-theme="radiance"]` (default) and `[data-theme="springbloom"]` paired with `[data-mode="light"]` (default) and `[data-mode="dark"]` on `<html>`, set before first paint from `localStorage` (`ayaka.theme` and `ayaka.mode`), toggled in the navbar and footer. Instead of generic gray-black, Dark Mode preserves Ayaka's identity via **Moonlit Chinju Indigo** (`#0B1424`) for *Flawless Radiance* and **Fontaine Twilight Plum-Charcoal** (`#17121C`) for *Springbloom Missive*.
 
 | Color Token | Theme 1: **Flawless Radiance** (default / Cryo) | Theme 2: **Springbloom Missive** (Fontaine Pastel) |
 | :--- | :--- | :--- |
@@ -260,6 +260,9 @@ All 4 original illustrations are pre-generated with zero text/watermarks and sto
 
 | Master File (`docs/assets/nano/`) | Dimensions | Target Route & Placement | Purpose |
 | :--- | :--- | :--- | :--- |
+| [ayaka-portrait-radiance.jpg](../assets/nano/ayaka-portrait-radiance.jpg) | `864 × 1152` (3:4) | `/` Hero Portrait (Radiance), `/about/` Profile Card, `/style/` Radiance tab, `/gallery/` | Faithful editorial portrait of Kamisato Ayaka in *Flawless Radiance* with hexagonal Kamisato chestplate crest and open *sensu* fan beneath snow-dusted sakura. |
+| [ayaka-portrait-springbloom.jpg](../assets/nano/ayaka-portrait-springbloom.jpg) | `864 × 1152` (3:4) | `/` Hero Portrait (Springbloom live swap), `/style/` Springbloom tab, `/gallery/` | Faithful editorial portrait of Kamisato Ayaka in *Springbloom Missive* with floral straw hat and sky-blue folding fan on a sunlit terrace. |
+| [ayaka-chibi-mascot.jpg](../assets/nano/ayaka-chibi-mascot.jpg) | `1024 × 1024` (1:1) | `/` Birthday Countdown badge, `/gallery/` | Sticker-style Chibi Kamisato Ayaka holding warm tea beside *Snow on the Hearth* sakura mochi. |
 | [hero-sanctuary-backdrop.jpg](../assets/nano/hero-sanctuary-backdrop.jpg) | `1344 × 756` (16:9) | `/` Home Hero backdrop (+ OG art base) | Original moonlit Chinju-inspired winter pond with snow-dusted weeping sakura, glowing blue flora, and uncluttered left-center negative space for editorial typography. |
 | [winter-hearth-christmas.jpg](../assets/nano/winter-hearth-christmas.jpg) | `1344 × 756` (16:9) | `/` Seasonal Winter Hearth Banner & `/gallery/` | Cozy Christmas/Winter *engawa* veranda overlooking snowy camellias with warm lantern, teacup, *Snow on the Hearth* sakura mochi, frosted pine/red berries (*yamatachibana*), and silver-blue *sensu* fan. |
 | [kamisato-frost-crest.jpg](../assets/nano/kamisato-frost-crest.jpg) | `1024 × 1024` (1:1) | `/about/` Clan Crest showcase, `/style/` Motif Study, subtle emblem cards & inline SVG reference | Faithful embossed antique-gold rendering of the authentic Kamisato Clan Crest (double-lined vertical hexagon with 6 diamond vertices enclosing the minimalist 5-petal *tsubaki* blossom and ribbed stamen center) with whisper-light Cryo frost luminescence on textured ice-washi paper. |
@@ -322,7 +325,7 @@ Routes below are the English ones; every route is duplicated under `/id/…` and
 1. **Filter bar:** *All*, *Original Sanctuary Art* (showcasing our 4 bespoke Nano Banana illustrations), *Official Art*, *Springbloom Missive*, *Birthday Art*, *Namecards*, *Character Sheets*, *Icons & Kit*, *Chibi & Stickers*, *In-Game Screenshots*. Filtering is progressive: links/buttons with `aria-pressed`, hidden items via `hidden`, no layout jump; URL hash optional (`#springbloom`, `#original`) for shareable filters.
 2. **Masonry grid:** CSS multi-column masonry (`columns` + `break-inside: avoid`) with responsive column counts (1 / 2 / 3 / 4); every item is a `<button>` (or `<a>`) with an accessible name; images are `<Picture>` WebP with intrinsic `width`/`height`, `loading="lazy"`, `decoding="async"`, and a blurred LQIP or solid-token placeholder; the first 4–6 items are eager.
 3. **Lightbox (`<dialog>`):** full-resolution image, caption, release year/event, credit + source link, prev/next buttons, counter (`3 / 24`), keyboard `Esc` / `←` / `→`, focus returns to the triggering thumbnail, background `inert`.
-4. **Official Video Shelf:** five click-to-load `lite-youtube` facades (local thumbnail + play badge + title — including *Teyvat Style – Flowers Between Pages*), placed after the image grid; no third-party request before the click.
+4. **Official Video Shelf (Cinematic Theater Mode):** five click-to-load official video cards (local poster + play badge + title — including *Teyvat Style – Flowers Between Pages*). Clicking any card opens a wide dark-backdrop **Theater Mode `<dialog>`** (matching the photo lightbox UX with prev/next navigation, YouTube link, and immediate iframe unmount on close); zero third-party request before click.
 
 **Acceptance:** lightbox fully keyboard-operable; no horizontal scroll at 320 px; filter + lightbox work with 40+ items without jank; all assets credited.
 

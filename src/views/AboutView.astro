@@ -12,7 +12,8 @@ import {
 import { CHRONICLE_TIMELINE } from '@/data/timeline';
 import SensuDivider from '@/components/ui/SensuDivider.astro';
 import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
-import kamisatoCrest from '@/assets/images/custom/kamisato-frost-crest.jpg';
+import GrusNivisSvg from '@/components/ui/GrusNivisSvg.astro';
+import ayakaRadiance from '@/assets/images/custom/ayaka-portrait-radiance.jpg';
 
 interface Props {
   locale: Locale;
@@ -45,14 +46,24 @@ const dict = getDictionary(locale);
     <div class="profile-layout">
       <aside class="glass-card crest-aside">
         <Image
-          src={kamisatoCrest}
+          src={ayakaRadiance}
           widths={[420, 680]}
           sizes="(max-width: 860px) 100vw, 340px"
-          alt="Embossed Kamisato Clan Crest on ice-washi paper"
+          alt="Kamisato Ayaka in her Flawless Radiance ceremonial attire"
           format="webp"
           loading="eager"
           class="crest-photo"
         />
+        <div class="emblem-strip">
+          <div class="emblem-pill">
+            <span class="emblem-icon-gold"><KamisatoCrestSvg size={28} /></span>
+            <span>Kamisato Crest</span>
+          </div>
+          <div class="emblem-pill">
+            <span class="emblem-icon-cryo"><GrusNivisSvg size={28} /></span>
+            <span>Grus Nivis</span>
+          </div>
+        </div>
         <div class="va-box">
           <h3>{dict.about.vaTitle}</h3>
           <ul class="va-list">
@@ -276,8 +287,37 @@ const dict = getDictionary(locale);
   .crest-photo {
     width: 100%;
     height: auto;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 3 / 4;
     object-fit: cover;
+    object-position: center top;
+  }
+
+  .emblem-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.85rem 1rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .emblem-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .emblem-icon-gold {
+    color: var(--trim-soft);
+    display: inline-flex;
+  }
+
+  .emblem-icon-cryo {
+    color: var(--accent-soft);
+    display: inline-flex;
   }
 
   .va-box {

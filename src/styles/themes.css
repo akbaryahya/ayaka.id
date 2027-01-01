@@ -1,5 +1,10 @@
-/* Dual Theme Switcher: Flawless Radiance (default) & Springbloom Missive */
+/* Dual Theme Switcher (Flawless Radiance & Springbloom Missive)
+ * paired with Signature Ayaka Daylight / Moonlit Night Dark Mode.
+ * Dark mode avoids generic gray-black in favor of Chinju Forest Moonlight Indigo
+ * (Radiance) and Parisian Twilight Plum-Charcoal (Springbloom).
+ */
 
+/* --- DAYLIGHT: Flawless Radiance (default) --- */
 html[data-theme='radiance'] {
   --bg: #F4F8FB;
   --bg-elevated: #EAF2F8;
@@ -23,18 +28,57 @@ html[data-theme='radiance'] {
     95deg,
     rgba(244, 248, 251, 0.94) 0%,
     rgba(244, 248, 251, 0.82) 44%,
-    rgba(244, 248, 251, 0.18) 100%
+    rgba(244, 248, 251, 0.24) 100%
   );
   --hero-scrim-mobile: linear-gradient(
     180deg,
     rgba(244, 248, 251, 0.88) 0%,
-    rgba(244, 248, 251, 0.7) 52%,
+    rgba(244, 248, 251, 0.72) 52%,
     rgba(244, 248, 251, 0.96) 100%
   );
   --senho-glow: rgba(108, 155, 210, 0.24);
   --nav-bg: rgba(244, 248, 251, 0.82);
 }
 
+/* --- MOONLIT CHINJU DARK: Flawless Radiance --- */
+html[data-theme='radiance'][data-mode='dark'] {
+  --bg: #0B1424;
+  --bg-elevated: #111F36;
+  --surface: rgba(17, 31, 54, 0.82);
+  --surface-strong: rgba(22, 39, 66, 0.94);
+  --surface-solid: #14243D;
+  --text: #EAF2FA;
+  --text-muted: #A6BEDA;
+  --accent: #7FB7F2;
+  --accent-soft: #96C8F8;
+  --accent-2: #F0A3B7;
+  --accent-2-soft: #F3B3C4;
+  --trim: #DFC086;
+  --trim-soft: #D6B474;
+  --border: rgba(166, 190, 218, 0.16);
+  --border-strong: rgba(166, 190, 218, 0.3);
+  --shadow-soft: 0 18px 42px -18px rgba(3, 8, 18, 0.72);
+  --shadow-card: 0 12px 28px -14px rgba(3, 8, 18, 0.56);
+  --focus-ring: #8AC2F8;
+  --hero-scrim: linear-gradient(
+    95deg,
+    rgba(11, 20, 36, 0.94) 0%,
+    rgba(11, 20, 36, 0.78) 48%,
+    rgba(11, 20, 36, 0.36) 100%
+  );
+  --hero-scrim-mobile: linear-gradient(
+    180deg,
+    rgba(11, 20, 36, 0.84) 0%,
+    rgba(11, 20, 36, 0.74) 55%,
+    rgba(11, 20, 36, 0.96) 100%
+  );
+  --senho-glow: rgba(127, 183, 242, 0.22);
+  --nav-bg: rgba(11, 20, 36, 0.84);
+  --hanko-red: #EE7A8B;
+  --hanko-bg: rgba(238, 122, 139, 0.14);
+}
+
+/* --- DAYLIGHT: Springbloom Missive --- */
 html[data-theme='springbloom'] {
   --bg: #FBF7F4;
   --bg-elevated: #F4EBE5;
@@ -58,7 +102,7 @@ html[data-theme='springbloom'] {
     95deg,
     rgba(251, 247, 244, 0.94) 0%,
     rgba(251, 247, 244, 0.82) 44%,
-    rgba(251, 247, 244, 0.2) 100%
+    rgba(251, 247, 244, 0.24) 100%
   );
   --hero-scrim-mobile: linear-gradient(
     180deg,
@@ -68,4 +112,42 @@ html[data-theme='springbloom'] {
   );
   --senho-glow: rgba(224, 126, 152, 0.22);
   --nav-bg: rgba(251, 247, 244, 0.84);
+}
+
+/* --- FONTAINE TWILIGHT DARK: Springbloom Missive --- */
+html[data-theme='springbloom'][data-mode='dark'] {
+  --bg: #17121C;
+  --bg-elevated: #211A28;
+  --surface: rgba(34, 27, 41, 0.84);
+  --surface-strong: rgba(43, 34, 52, 0.94);
+  --surface-solid: #261E2E;
+  --text: #F7EEF2;
+  --text-muted: #CBBAC4;
+  --accent: #8BC0F5;
+  --accent-soft: #A3CEF8;
+  --accent-2: #F093AD;
+  --accent-2-soft: #F3A9BE;
+  --trim: #DFC6A2;
+  --trim-soft: #D4B78E;
+  --border: rgba(229, 212, 201, 0.16);
+  --border-strong: rgba(229, 212, 201, 0.3);
+  --shadow-soft: 0 18px 42px -18px rgba(8, 5, 12, 0.72);
+  --shadow-card: 0 12px 28px -14px rgba(8, 5, 12, 0.56);
+  --focus-ring: #F093AD;
+  --hero-scrim: linear-gradient(
+    95deg,
+    rgba(23, 18, 28, 0.94) 0%,
+    rgba(23, 18, 28, 0.8) 48%,
+    rgba(23, 18, 28, 0.36) 100%
+  );
+  --hero-scrim-mobile: linear-gradient(
+    180deg,
+    rgba(23, 18, 28, 0.84) 0%,
+    rgba(23, 18, 28, 0.74) 55%,
+    rgba(23, 18, 28, 0.96) 100%
+  );
+  --senho-glow: rgba(240, 147, 173, 0.22);
+  --nav-bg: rgba(23, 18, 28, 0.86);
+  --hanko-red: #F28597;
+  --hanko-bg: rgba(242, 133, 151, 0.14);
 }

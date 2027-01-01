@@ -1,11 +1,14 @@
 import type { ImageMetadata } from 'astro';
 import type { Localized } from '@/i18n/types';
+import ayakaRadiance from '@/assets/images/custom/ayaka-portrait-radiance.jpg';
+import ayakaSpringbloom from '@/assets/images/custom/ayaka-portrait-springbloom.jpg';
+import ayakaChibi from '@/assets/images/custom/ayaka-chibi-mascot.jpg';
 import heroSanctuary from '@/assets/images/custom/hero-sanctuary-backdrop.jpg';
 import winterHearth from '@/assets/images/custom/winter-hearth-christmas.jpg';
 import kamisatoCrest from '@/assets/images/custom/kamisato-frost-crest.jpg';
 import springbloomPlate from '@/assets/images/custom/springbloom-botanical-plate.jpg';
 
-export type GalleryCategory = 'original' | 'crest' | 'winter';
+export type GalleryCategory = 'portrait' | 'original' | 'crest' | 'winter';
 
 export interface GalleryItem {
   id: string;
@@ -19,6 +22,84 @@ export interface GalleryItem {
 }
 
 export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    id: 'ayaka-radiance-portrait',
+    title: {
+      en: 'Kamisato Ayaka — Flawless Radiance',
+      id: 'Kamisato Ayaka — Flawless Radiance',
+      zh: '神里绫华 —「莹辉流华」',
+    },
+    category: 'portrait',
+    image: ayakaRadiance,
+    alt: {
+      en: 'Editorial anime portrait of Kamisato Ayaka in her Flawless Radiance samurai-kimono holding an open silver-blue folding fan beneath snow-dusted sakura blossoms.',
+      id: 'Potret editorial anime Kamisato Ayaka dalam kimono-samurai Flawless Radiance memegang kipas lipat biru perak di bawah ranting sakura bersalju.',
+      zh: '身着「莹辉流华」礼仪武士和服、手持冰蓝折扇伫立于覆雪绯樱下的神里绫华立绘。',
+    },
+    caption: {
+      en: 'Signature portrait in her Inazuman ceremonial attire—bearing the hexagonal Kamisato Crest on her chestplate, folding fan in hand beneath falling snow.',
+      id: 'Potret utama dalam busana seremonial Inazuma—lengkap dengan Lambang Klan Kamisato heksagonal di pelindung dada dan kipas sensu di bawah salju turun.',
+      zh: '身着稻妻礼仪衣装的标志性肖像，胸甲镌刻神里六角家纹，于落雪绯樱间轻展折扇。',
+    },
+    releaseYear: '2027 · Portrait',
+    sourceLabel: {
+      en: 'Original ayaka.id Sanctuary Suite',
+      id: 'Koleksi Orisinal Suaka ayaka.id',
+      zh: 'ayaka.id 原创霜华画报系列',
+    },
+  },
+  {
+    id: 'ayaka-springbloom-portrait',
+    title: {
+      en: 'Kamisato Ayaka — Springbloom Missive',
+      id: 'Kamisato Ayaka — Springbloom Missive',
+      zh: '神里绫华 —「花时来信」',
+    },
+    category: 'portrait',
+    image: ayakaSpringbloom,
+    alt: {
+      en: 'Editorial anime portrait of Kamisato Ayaka in her Fontaine-inspired Springbloom Missive gown with floral straw hat and sky-blue folding fan on a sunlit flower terrace.',
+      id: 'Potret editorial anime Kamisato Ayaka dalam gaun bergaya Fontaine Springbloom Missive bertopi jerami bunga sambil memegang kipas sutra biru di teras bunga.',
+      zh: '身着枫丹风格「花时来信」礼裙与花饰草帽、手持天青绢扇的神里绫华立绘。',
+    },
+    caption: {
+      en: 'Her Version 3.4 Fontaine travel gown rendered amid sunlit pansies, lavender, and roses—paired with her sky-blue silk fan.',
+      id: 'Gaun perjalanan Fontaine Versi 3.4 miliknya di tengah bunga pansy, lavender, dan mawar bermandikan cahaya hangat bersama kipas sutra birunya.',
+      zh: '重现 3.4 版本枫丹风格旅装礼裙，在三色堇、薰衣草与蔷薇掩映中展露温婉笑意。',
+    },
+    releaseYear: '2027 · Portrait',
+    sourceLabel: {
+      en: 'Original ayaka.id Sanctuary Suite',
+      id: 'Koleksi Orisinal Suaka ayaka.id',
+      zh: 'ayaka.id 原创霜华画报系列',
+    },
+  },
+  {
+    id: 'ayaka-chibi-tea',
+    title: {
+      en: 'Tea & Snow on the Hearth (Chibi Sticker)',
+      id: 'Teh Hangat & Snow on the Hearth (Chibi)',
+      zh: '清茶与红炉一点雪（Q 版徽章）',
+    },
+    category: 'portrait',
+    image: ayakaChibi,
+    alt: {
+      en: 'Cute chibi sticker illustration of Kamisato Ayaka holding a steaming porcelain teacup beside a plate of pink Sakura Mochi surrounded by tiny snowflakes and cherry petals.',
+      id: 'Ilustrasi chibi menggemaskan Kamisato Ayaka memegang cangkir teh hangat di samping piring Sakura Mochi dengan kristal es dan kelopak sakura.',
+      zh: '手捧热茶、身旁摆着绯樱饼「红炉一点雪」的可爱 Q 版神里绫华贴纸插画。',
+    },
+    caption: {
+      en: 'Chibi sanctuary mascot celebrating her love for warm tea and her specialty dish Snow on the Hearth.',
+      id: 'Maskot chibi suaka yang merayakan kesukaannya pada teh hangat dan hidangan spesialnya, Snow on the Hearth.',
+      zh: '展现绫华喜爱清茶与特色料理「红炉一点雪」的本站原创 Q 版形象。',
+    },
+    releaseYear: '2027 · Chibi',
+    sourceLabel: {
+      en: 'Original ayaka.id Sanctuary Suite',
+      id: 'Koleksi Orisinal Suaka ayaka.id',
+      zh: 'ayaka.id 原创霜华画报系列',
+    },
+  },
   {
     id: 'hero-sanctuary',
     title: {
@@ -38,7 +119,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
       id: 'Suasana utama suaka yang dibuat khusus untuk Hero ayaka.id—memadukan ketenangan Hutan Chinju, sakura musim dingin, dan cahaya purnama perak.',
       zh: '专为 ayaka.id 首页绘制的核心氛围画作，融合镇守之森的静谧、覆雪垂樱与清冽月色。',
     },
-    releaseYear: '2027 · Custom',
+    releaseYear: '2027 · Scenery',
     sourceLabel: {
       en: 'Original ayaka.id Sanctuary Suite',
       id: 'Koleksi Orisinal Suaka ayaka.id',

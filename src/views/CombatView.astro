@@ -8,6 +8,7 @@ import {
   TEAM_COMPS,
   WEAPONS,
 } from '@/data/combat';
+import GrusNivisSvg from '@/components/ui/GrusNivisSvg.astro';
 
 interface Props {
   locale: Locale;
@@ -89,6 +90,16 @@ const artifactInfo = pickLocale(ARTIFACT_GUIDE, locale);
 
       <!-- Tab 2: Constellations (Grus Nivis / 雪鹤座) -->
       <div id="panel-constellations" role="tabpanel" aria-labelledby="tab-constellations" class="tab-panel" hidden>
+        <div class="glass-card constellation-banner">
+          <span class="constellation-emblem"><GrusNivisSvg size={72} /></span>
+          <div>
+            <span class="eyebrow">Constellation · 雪鹤座</span>
+            <h2>Grus Nivis — Snow Heron</h2>
+            <p class="muted">
+              Six stars of the White Heron standing calmly upon frost-kissed water, culminating in Usurahi Butou.
+            </p>
+          </div>
+        </div>
         <div class="combat-grid">
           {
             CONSTELLATIONS.map((c) => (
@@ -262,6 +273,29 @@ const artifactInfo = pickLocale(ARTIFACT_GUIDE, locale);
 
   .echo-box p {
     margin: 0;
+  }
+
+  .constellation-banner {
+    padding: 1.35rem 1.6rem;
+    margin-bottom: 1.35rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .constellation-banner h2 {
+    font-size: var(--text-xl);
+    margin: 0 0 0.25rem;
+  }
+
+  .constellation-banner p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .constellation-emblem {
+    color: var(--accent-soft);
+    flex-shrink: 0;
   }
 
   @media (max-width: 780px) {

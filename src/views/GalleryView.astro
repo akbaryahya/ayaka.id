@@ -32,6 +32,7 @@ const preparedItems = await Promise.all(
 
 const filters = [
   { id: 'all', label: dict.gallery.filterAll },
+  { id: 'portrait', label: dict.gallery.filterPortraits },
   { id: 'original', label: dict.gallery.filterOriginal },
   { id: 'crest', label: dict.gallery.filterCrest },
   { id: 'winter', label: dict.gallery.filterWinter },
@@ -135,7 +136,7 @@ const filters = [
   <SensuDivider label="公式映像" />
 </div>
 
-<!-- Click-to-Load Official Video Shelf (Zero third-party cookies on load) -->
+<!-- Click-to-Load Official Video Shelf — Opens Cinematic Theater Mode <dialog> -->
 <section class="section" aria-labelledby="video-shelf-heading">
   <div class="container">
     <span class="eyebrow">{dict.gallery.videoEyebrow}</span>
@@ -144,38 +145,42 @@ const filters = [
 
     <div class="video-grid">
       {
-        OFFICIAL_VIDEOS.map((video) => {
+        OFFICIAL_VIDEOS.map((video, vIdx) => {
           const vTitle = pickLocale(video.title, locale);
+          const vKind = pickLocale(video.kind, locale);
           return (
             <article class="glass-card video-card">
-              <div
-                class="yt-facade"
+              <button
+                type="button"
+                class="yt-theater-trigger"
+                data-theater-index={vIdx}
                 data-yt-id={video.id}
                 data-yt-title={vTitle}
+                data-yt-kind={vKind}
+                data-yt-year={video.year}
+                aria-label={`${dict.gallery.playVideo}: ${vTitle}`}
               >
-                <Image
-                  src={video.poster}
-                  widths={[480, 720]}
-                  sizes="(max-width: 760px) 100vw, 32vw"
-                  alt={vTitle}
-                  format="webp"
-                  class="yt-poster"
-                />
-                <div class="yt-scrim"></div>
-                <button
-                  type="button"
-                  class="yt-play-btn"
-                  aria-label={`${dict.gallery.playVideo}: ${vTitle}`}
-                >
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <polygon points="6,4 20,12 6,20" />
-                  </svg>
-                </button>
-              </div>
-              <div class="video-meta">
-                <span class="chip">{pickLocale(video.kind, locale)} · {video.year}</span>
-                <h3>{vTitle}</h3>
-              </div>
+                <div class="yt-facade">
+                  <Image
+                    src={video.poster}
+                    widths={[480, 720]}
+                    sizes="(max-width: 760px) 100vw, 32vw"
+                    alt={vTitle}
+                    format="webp"
+                    class="yt-poster"
+                  />
+                  <div class="yt-scrim"></div>
+                  <span class="yt-play-badge" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="7,4 20,12 7,20" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="video-meta">
+                  <span class="chip">{vKind} · {video.year}</span>
+                  <h3>{vTitle}</h3>
+                </div>
+              </button>
             </article>
           );
         })
@@ -183,6 +188,40 @@ const filters = [
     </div>
   </div>
 </section>
+
+<!-- Cinematic Theater Mode <dialog> (dark blurred backdrop like Lightbox, stops playback cleanly on close) -->
+<dialog id="video-theater-dialog" class="editorial-dialog theater-dialog" aria-labelledby="theater-title">
+  <div class="theater-shell">
+    <div class="lb-bar">
+      <div class="theater-meta-pills">
+        <span id="theater-counter" class="chip">1 / 5</span>
+        <span id="theater-kind" class="chip"></span>
+      </div>
+      <div class="lb-nav">
+        <button type="button" class="btn btn-sm" id="theater-prev" aria-label={dict.gallery.theaterPrev}>←</button>
+        <button type="button" class="btn btn-sm" id="theater-next" aria-label={dict.gallery.theaterNext}>→</button>
+        <a
+          id="theater-yt-link"
+          href="https://www.youtube.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-sm btn-ghost"
+        >
+          {dict.gallery.theaterOpenYoutube} ↗
+        </a>
+        <button type="button" class="btn btn-sm btn-primary" id="theater-close">
+          {dict.gallery.theaterClose}
+        </button>
+      </div>
+    </div>
+
+    <div class="theater-stage" id="theater-stage"></div>
+
+    <div class="theater-foot">
+      <h2 id="theater-title"></h2>
+    </div>
+  </div>
+</dialog>
 
 <style>
   .page-header {
@@ -313,26 +352,43 @@ const filters = [
     margin-top: 1.35rem;
   }
 
+  .yt-theater-trigger {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+
   .yt-facade {
     position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: #0F1A2E;
+    width: 100%;
   }
 
   .yt-poster {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 360ms var(--ease-editorial);
+  }
+
+  .yt-theater-trigger:hover .yt-poster {
+    transform: scale(1.04);
   }
 
   .yt-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(15, 26, 46, 0.15), rgba(15, 26, 46, 0.58));
+    background: linear-gradient(180deg, rgba(15, 26, 46, 0.14), rgba(15, 26, 46, 0.62));
   }
 
-  .yt-play-btn {
+  .yt-play-badge {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -340,25 +396,86 @@ const filters = [
     width: 58px;
     height: 58px;
     border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.72);
-    background: rgba(15, 26, 46, 0.76);
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
+    background: rgba(15, 26, 46, 0.78);
     color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
     transition: transform 180ms ease, background-color 180ms ease;
   }
 
-  .yt-play-btn:hover {
-    transform: translate(-50%, -50%) scale(1.08);
+  .yt-theater-trigger:hover .yt-play-badge {
+    transform: translate(-50%, -50%) scale(1.09);
     background: var(--accent);
   }
 
-  .yt-facade iframe {
+  /* Cinematic Theater Mode <dialog> */
+  dialog.theater-dialog {
+    width: min(96vw, 1140px);
+    background: #0B1322;
+    color: #EAF2FA;
+    border-color: rgba(157, 197, 236, 0.3);
+  }
+
+  dialog.theater-dialog::backdrop {
+    background: rgba(5, 10, 20, 0.84);
+    backdrop-filter: blur(10px);
+  }
+
+  .theater-shell {
+    padding: 1.15rem 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .theater-meta-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  dialog.theater-dialog .chip {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(157, 197, 236, 0.28);
+    color: #C4DBF2;
+  }
+
+  dialog.theater-dialog .btn {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(157, 197, 236, 0.32);
+    color: #EAF2FA;
+  }
+
+  dialog.theater-dialog .btn-primary {
+    background: #EAF2FA;
+    color: #0B1322;
+    border-color: #EAF2FA;
+  }
+
+  .theater-stage {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  .theater-stage :global(iframe) {
     width: 100%;
     height: 100%;
     border: 0;
+    display: block;
+  }
+
+  .theater-foot h2 {
+    color: #EAF2FA;
+    font-size: var(--text-xl);
+    margin: 0;
   }
 
   .video-meta {
@@ -479,19 +596,74 @@ const filters = [
     lastTrigger?.focus();
   });
 
-  // Zero-cookie click-to-load YouTube facade
-  document.querySelectorAll<HTMLElement>('.yt-facade').forEach((wrap) => {
-    const playBtn = wrap.querySelector<HTMLButtonElement>('.yt-play-btn');
-    playBtn?.addEventListener('click', () => {
-      const id = wrap.dataset.ytId;
-      const title = wrap.dataset.ytTitle || 'Official video';
-      if (!id) return;
-      const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
-      iframe.title = title;
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-      iframe.allowFullscreen = true;
-      wrap.replaceChildren(iframe);
+  // Cinematic Theater Mode <dialog> for official videos (zero cookies until opened; stops playback on close)
+  const theaterDialog = document.getElementById('video-theater-dialog') as HTMLDialogElement | null;
+  const theaterStage = document.getElementById('theater-stage');
+  const theaterTitle = document.getElementById('theater-title');
+  const theaterKind = document.getElementById('theater-kind');
+  const theaterCounter = document.getElementById('theater-counter');
+  const theaterYtLink = document.getElementById('theater-yt-link') as HTMLAnchorElement | null;
+  const theaterTriggers = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-theater-index]')
+  );
+
+  let theaterIdx = 0;
+  let lastTheaterTrigger: HTMLButtonElement | null = null;
+
+  const openTheaterAt = (idx: number) => {
+    if (!theaterDialog || !theaterStage || !theaterTriggers.length) return;
+    theaterIdx = (idx + theaterTriggers.length) % theaterTriggers.length;
+    const item = theaterTriggers[theaterIdx];
+    const id = item.dataset.ytId || '';
+    const title = item.dataset.ytTitle || 'Official video';
+    const kind = item.dataset.ytKind || '';
+    const year = item.dataset.ytYear || '';
+
+    if (theaterTitle) theaterTitle.textContent = title;
+    if (theaterKind) theaterKind.textContent = year ? `${kind} · ${year}` : kind;
+    if (theaterCounter) theaterCounter.textContent = `${theaterIdx + 1} / ${theaterTriggers.length}`;
+    if (theaterYtLink) theaterYtLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+    iframe.title = title;
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = '0';
+    iframe.style.display = 'block';
+    iframe.allow =
+      'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    theaterStage.replaceChildren(iframe);
+
+    if (!theaterDialog.open) {
+      theaterDialog.showModal();
+    }
+  };
+
+  theaterTriggers.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      lastTheaterTrigger = btn;
+      openTheaterAt(idx);
     });
+  });
+
+  document.getElementById('theater-prev')?.addEventListener('click', () => openTheaterAt(theaterIdx - 1));
+  document.getElementById('theater-next')?.addEventListener('click', () => openTheaterAt(theaterIdx + 1));
+  document.getElementById('theater-close')?.addEventListener('click', () => theaterDialog?.close());
+
+  theaterDialog?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') openTheaterAt(theaterIdx - 1);
+    if (e.key === 'ArrowRight') openTheaterAt(theaterIdx + 1);
+  });
+
+  theaterDialog?.addEventListener('click', (e) => {
+    if (e.target === theaterDialog) theaterDialog.close();
+  });
+
+  // Unmount iframe on close so audio/video playback stops immediately
+  theaterDialog?.addEventListener('close', () => {
+    theaterStage?.replaceChildren();
+    lastTheaterTrigger?.focus();
   });
 </script>

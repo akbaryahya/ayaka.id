@@ -1,9 +1,10 @@
 import type { ImageMetadata } from 'astro';
 import type { Localized } from '@/i18n/types';
+import ayakaRadiance from '@/assets/images/custom/ayaka-portrait-radiance.jpg';
+import ayakaSpringbloom from '@/assets/images/custom/ayaka-portrait-springbloom.jpg';
 import heroSanctuary from '@/assets/images/custom/hero-sanctuary-backdrop.jpg';
 import winterHearth from '@/assets/images/custom/winter-hearth-christmas.jpg';
 import kamisatoCrest from '@/assets/images/custom/kamisato-frost-crest.jpg';
-import springbloomPlate from '@/assets/images/custom/springbloom-botanical-plate.jpg';
 
 export interface VideoItem {
   id: string;
@@ -15,7 +16,7 @@ export interface VideoItem {
 
 /**
  * Verified official Genshin Impact YouTube video IDs for Kamisato Ayaka.
- * Uses local posters so zero third-party requests fire until the user clicks play.
+ * Uses local posters so zero third-party requests fire until Theater Mode opens.
  */
 export const OFFICIAL_VIDEOS: VideoItem[] = [
   {
@@ -27,7 +28,7 @@ export const OFFICIAL_VIDEOS: VideoItem[] = [
       zh: '神里绫华：「白鹭归庭」',
     },
     year: '2021',
-    poster: heroSanctuary,
+    poster: ayakaRadiance,
   },
   {
     id: '5RCsr1Y8UZA',
@@ -71,6 +72,6 @@ export const OFFICIAL_VIDEOS: VideoItem[] = [
       zh: '提瓦特风尚 ·「花时来信」',
     },
     year: '2023',
-    poster: springbloomPlate,
+    poster: ayakaSpringbloom,
   },
 ];

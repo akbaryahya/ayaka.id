@@ -4,11 +4,13 @@ import { getDictionary, localizedPath, pickLocale, type Locale } from '@/i18n';
 import { QUOTES, SNOW_QUOTE } from '@/data/quotes';
 import SensuDivider from '@/components/ui/SensuDivider.astro';
 import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
+import GrusNivisSvg from '@/components/ui/GrusNivisSvg.astro';
 
 import heroSanctuary from '@/assets/images/custom/hero-sanctuary-backdrop.jpg';
 import winterHearth from '@/assets/images/custom/winter-hearth-christmas.jpg';
-import kamisatoCrest from '@/assets/images/custom/kamisato-frost-crest.jpg';
-import springbloomPlate from '@/assets/images/custom/springbloom-botanical-plate.jpg';
+import ayakaRadiance from '@/assets/images/custom/ayaka-portrait-radiance.jpg';
+import ayakaSpringbloom from '@/assets/images/custom/ayaka-portrait-springbloom.jpg';
+import ayakaChibi from '@/assets/images/custom/ayaka-chibi-mascot.jpg';
 
 interface Props {
   locale: Locale;
@@ -30,16 +32,16 @@ const bentoCards = [
     eyebrow: dict.about.eyebrow,
     title: dict.nav.about,
     desc: dict.about.lead,
-    img: kamisatoCrest,
-    alt: 'Kamisato Clan Crest embossed gold study',
+    img: ayakaRadiance,
+    alt: 'Kamisato Ayaka in Flawless Radiance ceremonial attire',
   },
   {
     route: '/style/',
     eyebrow: dict.style.eyebrow,
     title: dict.nav.style,
     desc: dict.style.lead,
-    img: springbloomPlate,
-    alt: 'Springbloom Missive Hanakotoba botanical plate',
+    img: ayakaSpringbloom,
+    alt: 'Kamisato Ayaka in Springbloom Missive Fontaine gown',
   },
   {
     route: '/gallery/',
@@ -103,12 +105,40 @@ const bentoCards = [
       </div>
     </div>
 
-    <aside class="hero-marginalia" aria-hidden="true">
-      <span class="tategaki" lang="ja">神里綾華・白鷺の姫君・雪鶴座</span>
-      <span class="hero-crest-seal">
-        <KamisatoCrestSvg size={54} />
-      </span>
-    </aside>
+    <div class="hero-visual-col">
+      <figure class="hero-portrait-frame glass-card">
+        <Picture
+          src={ayakaRadiance}
+          formats={['avif', 'webp']}
+          widths={[420, 680]}
+          sizes="(max-width: 900px) 78vw, 350px"
+          alt="Kamisato Ayaka in Flawless Radiance attire holding a folding fan"
+          loading="eager"
+          fetchpriority="high"
+          class="hero-portrait-img hero-portrait-radiance"
+        />
+        <Picture
+          src={ayakaSpringbloom}
+          formats={['avif', 'webp']}
+          widths={[420, 680]}
+          sizes="(max-width: 900px) 78vw, 350px"
+          alt="Kamisato Ayaka in Springbloom Missive Fontaine gown"
+          loading="lazy"
+          class="hero-portrait-img hero-portrait-springbloom"
+        />
+        <figcaption class="hero-portrait-caption">
+          <span class="portrait-label-radiance">{dict.theme.radiance} · 莹辉流华</span>
+          <span class="portrait-label-springbloom">{dict.theme.springbloom} · 花时来信</span>
+        </figcaption>
+      </figure>
+
+      <aside class="hero-marginalia" aria-hidden="true">
+        <span class="tategaki" lang="ja">神里綾華・白鷺の姫君・雪鶴座</span>
+        <span class="hero-crest-seal">
+          <KamisatoCrestSvg size={44} />
+        </span>
+      </aside>
+    </div>
   </div>
 </section>
 
@@ -254,7 +284,7 @@ const bentoCards = [
     </div>
     <div class="chinju-verse" lang="ja" aria-hidden="true">
       <span>鎮守の森・月夜の舞</span>
-      <KamisatoCrestSvg size={64} />
+      <GrusNivisSvg size={82} />
     </div>
   </div>
 </section>
@@ -264,8 +294,20 @@ const bentoCards = [
   <div class="container deck-grid">
     <!-- Birthday Countdown (Sep 28 00:00 local) -->
     <article class="glass-card deck-card">
-      <span class="eyebrow">{dict.home.countdownEyebrow}</span>
-      <h2>{dict.home.countdownTitle}</h2>
+      <div class="countdown-head">
+        <div>
+          <span class="eyebrow">{dict.home.countdownEyebrow}</span>
+          <h2>{dict.home.countdownTitle}</h2>
+        </div>
+        <Image
+          src={ayakaChibi}
+          widths={[140, 220]}
+          sizes="76px"
+          alt="Chibi Kamisato Ayaka enjoying warm tea and Sakura Mochi"
+          format="webp"
+          class="chibi-badge"
+        />
+      </div>
 
       <div
         id="birthday-countdown"
@@ -420,16 +462,81 @@ const bentoCards = [
     gap: 0.75rem;
   }
 
+  .hero-visual-col {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .hero-portrait-frame {
+    margin: 0;
+    width: clamp(250px, 27vw, 345px);
+    padding: 0.55rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-strong);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .hero-portrait-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: calc(var(--radius-lg) - 0.35rem);
+  }
+
+  .hero-portrait-springbloom,
+  .portrait-label-springbloom {
+    display: none;
+  }
+
+  :global(html[data-theme='springbloom']) .hero-portrait-radiance,
+  :global(html[data-theme='springbloom']) .portrait-label-radiance {
+    display: none;
+  }
+
+  :global(html[data-theme='springbloom']) .hero-portrait-springbloom,
+  :global(html[data-theme='springbloom']) .portrait-label-springbloom {
+    display: block;
+  }
+
+  .hero-portrait-caption {
+    text-align: center;
+    font-family: var(--font-jp);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    padding: 0.55rem 0.4rem 0.15rem;
+  }
+
   .hero-marginalia {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.25rem;
-    padding: 1.1rem 0.65rem;
+    gap: 1.15rem;
+    padding: 1rem 0.58rem;
     border-radius: var(--radius-pill);
     background: var(--surface);
     border: 1px solid var(--border);
     backdrop-filter: blur(10px);
+  }
+
+  .countdown-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .chibi-badge {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--trim-soft);
+    background: #F4F8FB;
+    flex-shrink: 0;
   }
 
   .hero-crest-seal {
@@ -786,6 +893,14 @@ const bentoCards = [
   }
 
   @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-visual-col {
+      justify-content: center;
+    }
+
     .winter-card,
     .theme-strip-grid,
     .bento-grid,

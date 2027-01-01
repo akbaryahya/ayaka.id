@@ -71,6 +71,16 @@ const footerLinks = [
         <button
           type="button"
           class="btn btn-sm"
+          data-mode-toggle
+          data-light-label={dict.theme.lightMode}
+          data-dark-label={dict.theme.darkMode}
+          aria-pressed="false"
+        >
+          <span data-mode-label>{dict.theme.lightMode}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm"
           data-theme-toggle
           data-radiance={dict.theme.radianceShort}
           data-springbloom={dict.theme.springbloomShort}
