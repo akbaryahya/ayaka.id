@@ -24,7 +24,7 @@ Phase 1 builds the complete **2D website**: a static, multilingual, fast, access
 | :- | :--- |
 | 1 | Astro project outputting a pure static `dist/` with `CNAME`, deployed by GitHub Actions to `ayaka.id` over HTTPS |
 | 2 | Design system "Frostflake Editorial" with dual theme switcher (*Flawless Radiance* / *Springbloom Missive*) and authentic Kamisato visual motifs (*tategaki* vertical script, *kamon* seal, *sensu* fan dividers, *Chinju Forest Moonlight* band) |
-| 3 | Original bespoke visual asset suite (4 custom Nano Banana editorial illustrations in `docs/assets/nano/` → `src/assets/images/custom/` + custom inline SVG crest & fan motifs) |
+| 3 | Original bespoke visual asset suite (7 custom Nano Banana editorial illustrations in `src/assets/images/custom/` + custom inline SVG crest, *Grus Nivis*, & fan motifs) |
 | 4 | Seasonal **Christmas / Winter Snow Mode** (*"When It Snows"*): auto-activated during Dec 15 – Jan 7 (plus manual navbar snow toggle & `?season=christmas` preview), multi-depth snowfall canvas, frost-rimmed eaves, *Snow on the Hearth* warm accent, and seasonal quote banner |
 | 5 | EN pages: `/`, `/about/`, `/style/`, `/gallery/`, `/combat/` (+ optional `/quotes/`), enriched with interactive *Omikuji* daily quote slip and client-side Amakane *Ema* wish plaque PNG export |
 | 6 | ID and ZH versions of every page with `hreflang`, localized metadata, verified EN/ID/ZH glossary (§3.7), and sitemap |
@@ -53,7 +53,7 @@ Full stack decisions live in the parent plan; these are the Phase 1 implementati
 | **Page transitions** | Astro `<ClientRouter />` (View Transitions) is optional and re-runs scripts on navigation. | **Skip in Phase 1** unless polish time remains; if added, gate on `prefers-reduced-motion` and verify lightbox/particles still initialize. |
 | **GitHub Pages** | Static files only; site ≤ 1 GB and ≤ 100 GB/month bandwidth (soft); 10 builds/hour; no server redirects; `CNAME` file is deleted if a build wipes the publish dir. | Keep `CNAME` in `public/`; language detection is client-side only; publish via `actions/deploy-pages`. |
 | **No-JS baseline** | Content pages must render complete content without JavaScript. | All content is pre-rendered HTML; JS only adds particles, seasonal snow toggle, countdown, tabs, lightbox, copy-to-clipboard, *Ema* PNG export, and video facades. |
-| **Bespoke art assets** | Relying solely on official screenshots makes fan sites look interchangeable; original atmosphere art anchors brand identity and avoids dependency on external hotlinks. | Maintain 4 bespoke Nano Banana master illustrations in `docs/assets/nano/` (copied into `src/assets/images/custom/` during scaffold and transcoded by Sharp to AVIF/WebP) paired with inline SVG *kamon*/*sensu* craft. |
+| **Bespoke art assets** | Relying solely on official screenshots makes fan sites look interchangeable; original atmosphere art anchors brand identity and avoids dependency on external hotlinks. | Maintain 7 bespoke Nano Banana master illustrations directly in `src/assets/images/custom/` (single source of truth, transcoded by Sharp to AVIF/WebP) paired with inline SVG *kamon*/*Grus Nivis*/*sensu* craft. |
 | **Christmas / Winter snow** | Static hosting has no server date logic, yet visitors visiting during Christmas/New Year holidays expect seasonal winter atmosphere without bloating the bundle. | Inline `<head>` script checks local date (`Dec 15 – Jan 7`), `?season=christmas|default`, and `localStorage` (`ayaka.season`), setting `data-season="winter"` before first paint (< 1.5 KB gzip total delta with upgraded snowfall mode). |
 | **Interactive *Ema* plaque** | Hosting public user comments/wishes requires a backend and moderation, violating static-only rules. | Client-side wooden *Ema* wish plaque rendered on `<canvas>` with downloadable 2D PNG keepsake and optional local browser save (`localStorage`); 100% static, zero backend. |
 
@@ -254,19 +254,19 @@ To make `ayaka.id` feel unmistakably like **Kamisato Ayaka's own sanctuary** rat
 - **Vermilion *Hanko* Seal Stamp:** Subtle traditional red-vermilion seal (`白鷺` / `神里`) accenting quote blocks, the *Snow on the Hearth* feature card, and the downloadable *Ema* wish plaque.
 - **Moonlight Over Chinju Forest Contrast Band:** A dedicated dark-indigo editorial band (`--chinju-bg: #0F1A2E`, `--chinju-text: #EBF3FA`, pale moonlit ice accents and subtle firefly glow) spotlighting her Story Quest dance in Chinju Forest — providing dramatic breathing room against the airy ice-washi pages.
 
-**Bespoke Nano Banana Custom Asset Suite (already created in `docs/assets/nano/`)**
+**Bespoke Nano Banana Custom Asset Suite (`src/assets/images/custom/`)**
 
-All 4 original illustrations are pre-generated with zero text/watermarks and stored in `docs/assets/nano/` for review; during Step 1.1 they are copied into `src/assets/images/custom/` so `astro:assets` (Sharp) outputs optimized AVIF/WebP variants within §8.1 budgets.
+All 7 original illustrations are stored directly in `src/assets/images/custom/` (single canonical copy, zero duplicates) with zero text/watermarks, and `astro:assets` (Sharp) outputs optimized AVIF/WebP variants within §8.1 budgets.
 
-| Master File (`docs/assets/nano/`) | Dimensions | Target Route & Placement | Purpose |
+| Master File (`src/assets/images/custom/`) | Dimensions | Target Route & Placement | Purpose |
 | :--- | :--- | :--- | :--- |
-| [ayaka-portrait-radiance.jpg](../assets/nano/ayaka-portrait-radiance.jpg) | `864 × 1152` (3:4) | `/` Hero Portrait (Radiance), `/about/` Profile Card, `/style/` Radiance tab, `/gallery/` | Faithful editorial portrait of Kamisato Ayaka in *Flawless Radiance* with hexagonal Kamisato chestplate crest and open *sensu* fan beneath snow-dusted sakura. |
-| [ayaka-portrait-springbloom.jpg](../assets/nano/ayaka-portrait-springbloom.jpg) | `864 × 1152` (3:4) | `/` Hero Portrait (Springbloom live swap), `/style/` Springbloom tab, `/gallery/` | Faithful editorial portrait of Kamisato Ayaka in *Springbloom Missive* with floral straw hat and sky-blue folding fan on a sunlit terrace. |
-| [ayaka-chibi-mascot.jpg](../assets/nano/ayaka-chibi-mascot.jpg) | `1024 × 1024` (1:1) | `/` Birthday Countdown badge, `/gallery/` | Sticker-style Chibi Kamisato Ayaka holding warm tea beside *Snow on the Hearth* sakura mochi. |
-| [hero-sanctuary-backdrop.jpg](../assets/nano/hero-sanctuary-backdrop.jpg) | `1344 × 756` (16:9) | `/` Home Hero backdrop (+ OG art base) | Original moonlit Chinju-inspired winter pond with snow-dusted weeping sakura, glowing blue flora, and uncluttered left-center negative space for editorial typography. |
-| [winter-hearth-christmas.jpg](../assets/nano/winter-hearth-christmas.jpg) | `1344 × 756` (16:9) | `/` Seasonal Winter Hearth Banner & `/gallery/` | Cozy Christmas/Winter *engawa* veranda overlooking snowy camellias with warm lantern, teacup, *Snow on the Hearth* sakura mochi, frosted pine/red berries (*yamatachibana*), and silver-blue *sensu* fan. |
-| [kamisato-frost-crest.jpg](../assets/nano/kamisato-frost-crest.jpg) | `1024 × 1024` (1:1) | `/about/` Clan Crest showcase, `/style/` Motif Study, subtle emblem cards & inline SVG reference | Faithful embossed antique-gold rendering of the authentic Kamisato Clan Crest (double-lined vertical hexagon with 6 diamond vertices enclosing the minimalist 5-petal *tsubaki* blossom and ribbed stamen center) with whisper-light Cryo frost luminescence on textured ice-washi paper. |
-| [springbloom-botanical-plate.jpg](../assets/nano/springbloom-botanical-plate.jpg) | `864 × 1152` (3:4) | `/style/` *Hanakotoba* Breakdown & *Springbloom Missive* showcase | Vintage Fontaine-meets-Inazuma botanical watercolor study of all five *Springbloom Missive* flowers (pansy, lavender, red & white roses, sakura, camellia) with khaki straw hat and silk fan. |
+| [ayaka-portrait-radiance.jpg](../../src/assets/images/custom/ayaka-portrait-radiance.jpg) | `864 × 1152` (3:4) | `/` Hero Portrait (Radiance), `/about/` Profile Card, `/style/` Radiance tab, `/gallery/` | Faithful editorial portrait of Kamisato Ayaka in *Flawless Radiance* with hexagonal Kamisato chestplate crest and open *sensu* fan beneath snow-dusted sakura. |
+| [ayaka-portrait-springbloom.jpg](../../src/assets/images/custom/ayaka-portrait-springbloom.jpg) | `864 × 1152` (3:4) | `/` Hero Portrait (Springbloom live swap), `/style/` Springbloom tab, `/gallery/` | Faithful editorial portrait of Kamisato Ayaka in *Springbloom Missive* with floral straw hat and sky-blue folding fan on a sunlit terrace. |
+| [ayaka-chibi-mascot.jpg](../../src/assets/images/custom/ayaka-chibi-mascot.jpg) | `1024 × 1024` (1:1) | `/` Birthday Countdown badge, `/gallery/` | Sticker-style Chibi Kamisato Ayaka holding warm tea beside *Snow on the Hearth* sakura mochi. |
+| [hero-sanctuary-backdrop.jpg](../../src/assets/images/custom/hero-sanctuary-backdrop.jpg) | `1344 × 756` (16:9) | `/` Home Hero backdrop (+ OG art base) | Original moonlit Chinju-inspired winter pond with snow-dusted weeping sakura, glowing blue flora, and uncluttered left-center negative space for editorial typography. |
+| [winter-hearth-christmas.jpg](../../src/assets/images/custom/winter-hearth-christmas.jpg) | `1344 × 756` (16:9) | `/` Seasonal Winter Hearth Banner & `/gallery/` | Cozy Christmas/Winter *engawa* veranda overlooking snowy camellias with warm lantern, teacup, *Snow on the Hearth* sakura mochi, frosted pine/red berries (*yamatachibana*), and silver-blue *sensu* fan. |
+| [kamisato-frost-crest.jpg](../../src/assets/images/custom/kamisato-frost-crest.jpg) | `1024 × 1024` (1:1) | `/about/` Clan Crest showcase, `/style/` Motif Study, subtle emblem cards & inline SVG reference | Faithful embossed antique-gold rendering of the authentic Kamisato Clan Crest (double-lined vertical hexagon with 6 diamond vertices enclosing the minimalist 5-petal *tsubaki* blossom and ribbed stamen center) with whisper-light Cryo frost luminescence on textured ice-washi paper. |
+| [springbloom-botanical-plate.jpg](../../src/assets/images/custom/springbloom-botanical-plate.jpg) | `864 × 1152` (3:4) | `/style/` *Hanakotoba* Breakdown & *Springbloom Missive* showcase | Vintage Fontaine-meets-Inazuma botanical watercolor study of all five *Springbloom Missive* flowers (pansy, lavender, red & white roses, sakura, camellia) with khaki straw hat and silk fan. |
 
 ### 4.6 Christmas & Winter Snow Mode (*"When It Snows"*)
 
@@ -449,7 +449,7 @@ ayaka.id/                                    # site repo: github.com/akbaryahya/
 ├── src/
 │   ├── assets/
 │   │   ├── images/
-│   │   │   ├── custom/                      # bespoke Nano Banana art (copied from docs/assets/nano/)
+│   │   │   ├── custom/                      # bespoke Nano Banana art (single canonical copy)
 │   │   │   ├── hero/                        # optional official foreground art / mobile crops
 │   │   │   ├── outfits/                     # radiance/, springbloom/
 │   │   │   ├── gallery/                     # gallery sources (webp)
@@ -515,7 +515,7 @@ jobs:
 
 ### 7.4 Image handling rules
 
-- Master custom illustrations generated via Nano Banana live in `docs/assets/nano/` (high-res JPEGs) and are imported from `src/assets/images/custom/` during build so Sharp transcodes them into optimized AVIF/WebP variants well within §8.1 rendered budgets.
+- Master custom illustrations generated via Nano Banana live directly in `src/assets/images/custom/` (single source of truth, no duplicate copies) so Sharp transcodes them into optimized AVIF/WebP variants well within §8.1 rendered budgets.
 - Put additional optimized WebP sources in `src/assets/images/…`; import them and render with `<Picture formats={['avif','webp']}>` only where the AVIF gain matters (hero backdrop, winter hearth banner, large outfit art), otherwise `<Image format="webp">`.
 - Always pass `alt` from a localized field, `widths`, `sizes`, and (for LCP) `loading="eager"` + `fetchpriority="high"`. Everything below the fold stays lazy.
 - Gallery lightbox "full" image = largest generated variant (`widths` up to 1600 px), not the raw original.
@@ -562,7 +562,7 @@ jobs:
 
 ## 9. Asset Sourcing & Legal
 
-1. **Original bespoke sanctuary art (owned by this project):** 4 custom editorial illustrations created via Nano Banana in `docs/assets/nano/` (`hero-sanctuary-backdrop.jpg`, `winter-hearth-christmas.jpg`, `kamisato-frost-crest.jpg`, `springbloom-botanical-plate.jpg`) plus hand-authored inline SVGs (*Kamisato kamon*, *sensu* fan dividers, *hanko* stamps). These give `ayaka.id` its own distinctive visual identity even with zero third-party image dependencies.
+1. **Original bespoke sanctuary art (owned by this project):** 7 custom editorial illustrations created via Nano Banana in `src/assets/images/custom/` (`ayaka-portrait-radiance.jpg`, `ayaka-portrait-springbloom.jpg`, `ayaka-chibi-mascot.jpg`, `hero-sanctuary-backdrop.jpg`, `winter-hearth-christmas.jpg`, `kamisato-frost-crest.jpg`, `springbloom-botanical-plate.jpg`) plus hand-authored inline SVGs (*Kamisato kamon*, *Grus Nivis* constellation, *sensu* fan dividers, *hanko* stamps). These give `ayaka.id` its own distinctive visual identity even with zero third-party image dependencies.
 2. **Official assets (safe for a non-commercial fan site):** splash/wish art, character card, birthday art (2021–2026), *Springbloom Missive* showcase, official chibi/stickers, namecards, character sheets, talent/constellation icons, in-game screenshots (Chinju Forest / Kamisato Estate). References: [HoYoWiki — Kamisato Ayaka](https://wiki.hoyolab.com/pc/genshin/entry/32?lang=en-us), official Genshin Impact site and YouTube channel.
 3. **Fanart (optional):** written permission from the illustrator; credit + profile link in the lightbox caption.
 4. **No third-party fan-site assets:** do not copy or hotlink images from `skowt.cc` or similar sites.
@@ -577,7 +577,7 @@ jobs:
 
 ### 10.1 Build order
 
-1. **1.1 Repo, hosting & custom assets** — create `akbaryahya/ayaka.id`; Astro + TS; `astro.config.mjs` (site, i18n, sitemap); `public/CNAME`; copy bespoke Nano Banana assets from `docs/assets/nano/` into `src/assets/images/custom/`; deploy workflow; DNS + Enforce HTTPS; verify a "hello" deploy at `https://ayaka.id`.
+1. **1.1 Repo, hosting & custom assets** — create `akbaryahya/ayaka.id`; Astro + TS; `astro.config.mjs` (site, i18n, sitemap); `public/CNAME`; store bespoke Nano Banana assets directly in `src/assets/images/custom/`; deploy workflow; DNS + Enforce HTTPS; verify a "hello" deploy at `https://ayaka.id`.
 2. **1.2 Shell, design system & Christmas Snow layer** — tokens for both themes + `winter-season.css` (`[data-season="winter"]`), `BaseLayout` (meta/hreflang/canonical/theme+season+lang boot), Navbar, Footer, ThemeToggle, SeasonToggle, inline SVG *Kamon*/*Sensu*/*Hanko* primitives, LegalDialog, 404.
 3. **1.3 i18n foundation** — `src/i18n/{en,id,zh}.ts`, `Dictionary` type, `t()`, `localizedPath()`, `getAlternates()`; `src/data/*` with all verified EN/ID/ZH content from §3 (including verified CN glossary & *When It Snows* quote).
 4. **1.4 Home** — custom sanctuary hero (`hero-sanctuary-backdrop.jpg`), 2D particles with Christmas snowfall preset, *Winter Hearth* seasonal banner (`winter-hearth-christmas.jpg`), theme preview strip, bento highlights, *Chinju Forest Moonlight* band, birthday countdown, *Frostflake Omikuji* quote slip.
@@ -607,7 +607,7 @@ Constraints:
 - All docs and code comments in English.
 
 Tasks (follow the build order in §10.1):
-1. Scaffold the Astro project with the structure in §7.2, configure site/i18n/sitemap in astro.config.mjs, add public/CNAME and .github/workflows/deploy.yml, and copy the 4 bespoke Nano Banana illustrations from docs/assets/nano/ into src/assets/images/custom/.
+1. Scaffold the Astro project with the structure in §7.2, configure site/i18n/sitemap in astro.config.mjs, add public/CNAME and .github/workflows/deploy.yml, and store the bespoke Nano Banana illustrations in src/assets/images/custom/.
 2. Implement "Frostflake Editorial" tokens for both themes (Flawless Radiance default, Springbloom Missive secondary), Christmas/Winter Snow Mode ([data-season="winter"] auto-enabled Dec 15 – Jan 7 + ?season=christmas override + SeasonToggle), theme/season boot inline script, inline SVG Kamisato crest/sensu/hanko motifs, Navbar, Footer (with the non-affiliation disclaimer), LanguageSwitcher, LegalDialog, and 404.
 3. Create src/i18n/{en,id,zh}.ts + helpers and src/data/* with the verified Content Bible from §3 as Localized records, using the verified EN/ID/ZH glossary in §3.7 (including 雪鹤座, 莹辉流华, 花时来信, 红炉一点雪, and the "When It Snows" quote).
 4. Build pages /, /about/, /style/, /gallery/, /combat/ (+ optional /quotes/) per §5, including: bespoke sanctuary hero, 2D particle canvas with Christmas multi-depth snowfall preset (reduced-motion aware + pause toggle), Winter Hearth seasonal banner, Chinju Forest Moonlight contrast band, birthday countdown (Sep 28), Frostflake Omikuji quote slip, 2020–2026 chronicle timeline, client-side Amakane Ema wish plaque PNG export, outfit tabs with sensu reveal + Hanakotoba botanical plate, copy-HEX swatches with aria-live, masonry gallery with Original Sanctuary Art filter + <dialog> lightbox + 5 click-to-load YouTube facades, and updated 2025–2026 Freeze combat build tabs.

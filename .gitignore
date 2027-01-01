@@ -9,9 +9,14 @@ lerna-debug.log*
 
 bgvenv/
 node_modules
+.astro/
 dist
 dist-ssr
+.env
+.env.*
+!.env.example
 *.local
+Thumbs.db
 
 # Editor directories and files
 .vscode/*
