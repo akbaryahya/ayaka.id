@@ -1,0 +1,367 @@
+---
+import { getDictionary, localizedPath, LOCALES, LOCALE_META, type Locale } from '@/i18n';
+import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
+
+interface Props {
+  locale: Locale;
+  currentRoute: string;
+}
+
+const { locale, currentRoute } = Astro.props;
+const dict = getDictionary(locale);
+
+const navItems = [
+  { route: '/', label: dict.nav.home },
+  { route: '/about/', label: dict.nav.about },
+  { route: '/style/', label: dict.nav.style },
+  { route: '/gallery/', label: dict.nav.gallery },
+  { route: '/combat/', label: dict.nav.combat },
+  { route: '/quotes/', label: dict.nav.quotes },
+];
+---
+
+<header class="site-nav">
+  <div class="container nav-inner">
+    <a href={localizedPath(locale, '/')} class="brand-link">
+      <span class="brand-crest">
+        <KamisatoCrestSvg size={30} />
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">ayaka.id</span>
+        <span class="brand-jp" lang="ja">神里綾華</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      {
+        navItems.map((item) => {
+          const isCurrent = item.route === currentRoute;
+          return (
+            <a
+              href={localizedPath(locale, item.route)}
+              class:list={['nav-link', { 'is-current': isCurrent }]}
+              aria-current={isCurrent ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="nav-controls">
+      <div class="lang-switcher" role="group" aria-label={dict.nav.languageLabel}>
+        {
+          LOCALES.map((loc) => (
+            <a
+              href={localizedPath(loc, currentRoute)}
+              class:list={['lang-link', { 'is-active': loc === locale }]}
+              hreflang={LOCALE_META[loc].htmlLang}
+              data-lang-choice={loc}
+              aria-current={loc === locale ? 'true' : undefined}
+            >
+              {LOCALE_META[loc].label}
+            </a>
+          ))
+        }
+      </div>
+
+      <button
+        type="button"
+        class="control-pill season-btn"
+        data-season-toggle
+        data-winter-on={dict.season.winterOn}
+        data-winter-off={dict.season.winterOff}
+        aria-label={dict.season.toggleLabel}
+        aria-pressed="false"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+        </svg>
+        <span class="control-text" data-season-label>{dict.season.winterOff}</span>
+      </button>
+
+      <button
+        type="button"
+        class="control-pill theme-btn"
+        data-theme-toggle
+        data-radiance={dict.theme.radianceShort}
+        data-springbloom={dict.theme.springbloomShort}
+        aria-label={dict.theme.toggleLabel}
+      >
+        <span class="theme-swatch" aria-hidden="true"></span>
+        <span class="control-text" data-theme-label>{dict.theme.radianceShort}</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobile-menu-open"
+        aria-label={dict.nav.menu}
+        aria-controls="mobile-nav-dialog"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="mobile-nav-dialog" class="editorial-dialog mobile-dialog" aria-label={dict.nav.menu}>
+  <div class="mobile-dialog-inner">
+    <div class="mobile-dialog-head">
+      <span class="brand-name">ayaka.id</span>
+      <button type="button" class="btn btn-sm" id="mobile-menu-close">{dict.nav.close}</button>
+    </div>
+    <nav class="mobile-links" aria-label="Mobile navigation">
+      {
+        navItems.map((item) => {
+          const isCurrent = item.route === currentRoute;
+          return (
+            <a
+              href={localizedPath(locale, item.route)}
+              class:list={['mobile-link', { 'is-current': isCurrent }]}
+              aria-current={isCurrent ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+    <div class="mobile-lang-row">
+      {
+        LOCALES.map((loc) => (
+          <a
+            href={localizedPath(loc, currentRoute)}
+            class:list={['btn btn-sm', { 'btn-primary': loc === locale }]}
+            data-lang-choice={loc}
+          >
+            {LOCALE_META[loc].nativeLabel}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    height: var(--nav-height);
+    background: var(--nav-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    transition: background-color var(--transition-theme), border-color var(--transition-theme);
+  }
+
+  .nav-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+
+  .brand-crest {
+    display: inline-flex;
+    color: var(--trim-soft);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-jp {
+    font-family: var(--font-jp);
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    padding: 0.45rem 0.78rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .nav-link.is-current {
+    color: var(--text);
+    background: var(--surface-strong);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+    font-weight: 600;
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .lang-link {
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .lang-link.is-active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .control-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.4rem 0.72rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-strong);
+    color: var(--text);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .control-pill:hover {
+    border-color: var(--accent);
+  }
+
+  .season-btn[aria-pressed='true'] {
+    border-color: var(--accent-soft);
+    background: linear-gradient(135deg, rgba(108, 155, 210, 0.16), rgba(216, 162, 94, 0.14));
+  }
+
+  .theme-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-soft) 50%, var(--accent-2-soft) 50%);
+    border: 1px solid var(--border-strong);
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-strong);
+    cursor: pointer;
+  }
+
+  .mobile-dialog-inner {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .mobile-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mobile-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .mobile-link {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+
+  .mobile-link.is-current {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+
+  .mobile-lang-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 1020px) {
+    .nav-links,
+    .lang-switcher {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .control-text {
+      display: none;
+    }
+
+    .control-pill {
+      padding: 0.48rem;
+    }
+  }
+</style>

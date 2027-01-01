@@ -1,0 +1,71 @@
+/* Dual Theme Switcher: Flawless Radiance (default) & Springbloom Missive */
+
+html[data-theme='radiance'] {
+  --bg: #F4F8FB;
+  --bg-elevated: #EAF2F8;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-strong: rgba(255, 255, 255, 0.95);
+  --surface-solid: #FFFFFF;
+  --text: #1B263B;
+  --text-muted: #465B78;
+  --accent: #3A72B2;
+  --accent-soft: #6C9BD2;
+  --accent-2: #C25E7A;
+  --accent-2-soft: #E89BAE;
+  --trim: #9B7B3F;
+  --trim-soft: #C9A96E;
+  --border: rgba(27, 38, 59, 0.11);
+  --border-strong: rgba(27, 38, 59, 0.22);
+  --shadow-soft: 0 16px 38px -20px rgba(27, 38, 59, 0.18);
+  --shadow-card: 0 10px 26px -14px rgba(27, 38, 59, 0.12);
+  --focus-ring: #3A72B2;
+  --hero-scrim: linear-gradient(
+    95deg,
+    rgba(244, 248, 251, 0.94) 0%,
+    rgba(244, 248, 251, 0.82) 44%,
+    rgba(244, 248, 251, 0.18) 100%
+  );
+  --hero-scrim-mobile: linear-gradient(
+    180deg,
+    rgba(244, 248, 251, 0.88) 0%,
+    rgba(244, 248, 251, 0.7) 52%,
+    rgba(244, 248, 251, 0.96) 100%
+  );
+  --senho-glow: rgba(108, 155, 210, 0.24);
+  --nav-bg: rgba(244, 248, 251, 0.82);
+}
+
+html[data-theme='springbloom'] {
+  --bg: #FBF7F4;
+  --bg-elevated: #F4EBE5;
+  --surface: rgba(255, 253, 251, 0.88);
+  --surface-strong: rgba(255, 253, 251, 0.96);
+  --surface-solid: #FFFDFB;
+  --text: #2B252E;
+  --text-muted: #5F5059;
+  --accent: #3F76AD;
+  --accent-soft: #7DAEE0;
+  --accent-2: #B94E6D;
+  --accent-2-soft: #E07E98;
+  --trim: #927955;
+  --trim-soft: #C6AE8A;
+  --border: #E5D4C9;
+  --border-strong: #CEB6A7;
+  --shadow-soft: 0 16px 38px -20px rgba(43, 37, 46, 0.15);
+  --shadow-card: 0 10px 26px -14px rgba(43, 37, 46, 0.1);
+  --focus-ring: #B94E6D;
+  --hero-scrim: linear-gradient(
+    95deg,
+    rgba(251, 247, 244, 0.94) 0%,
+    rgba(251, 247, 244, 0.82) 44%,
+    rgba(251, 247, 244, 0.2) 100%
+  );
+  --hero-scrim-mobile: linear-gradient(
+    180deg,
+    rgba(251, 247, 244, 0.88) 0%,
+    rgba(251, 247, 244, 0.72) 52%,
+    rgba(251, 247, 244, 0.96) 100%
+  );
+  --senho-glow: rgba(224, 126, 152, 0.22);
+  --nav-bg: rgba(251, 247, 244, 0.84);
+}

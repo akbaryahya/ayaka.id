@@ -1,0 +1,308 @@
+---
+import { getDictionary, pickLocale, type Locale } from '@/i18n';
+import {
+  ARTIFACT_GUIDE,
+  CONSTELLATIONS,
+  ECHO_NOTE,
+  TALENTS,
+  TEAM_COMPS,
+  WEAPONS,
+} from '@/data/combat';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const artifactInfo = pickLocale(ARTIFACT_GUIDE, locale);
+---
+
+<section class="section">
+  <div class="container">
+    <header class="page-header">
+      <span class="eyebrow">{dict.combat.eyebrow}</span>
+      <h1>{dict.combat.title}</h1>
+      <p class="lead muted">{dict.combat.lead}</p>
+    </header>
+
+    <div data-combat-tabs>
+      <div class="tablist" role="tablist" aria-label={dict.combat.title}>
+        <button
+          type="button"
+          role="tab"
+          id="tab-talents"
+          aria-controls="panel-talents"
+          aria-selected="true"
+          tabindex="0"
+          class="tab-btn"
+        >
+          {dict.combat.tabTalents}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-constellations"
+          aria-controls="panel-constellations"
+          aria-selected="false"
+          tabindex="-1"
+          class="tab-btn"
+        >
+          {dict.combat.tabConstellations}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-build"
+          aria-controls="panel-build"
+          aria-selected="false"
+          tabindex="-1"
+          class="tab-btn"
+        >
+          {dict.combat.tabBuild}
+        </button>
+      </div>
+
+      <!-- Tab 1: Talents & Passives -->
+      <div id="panel-talents" role="tabpanel" aria-labelledby="tab-talents" class="tab-panel">
+        <div class="combat-grid">
+          {
+            TALENTS.map((talent) => (
+              <article class="glass-card skill-card">
+                <div class="skill-top">
+                  <span class="chip">{pickLocale(talent.kind, locale)}</span>
+                  {talent.meta && <span class="skill-meta">{talent.meta}</span>}
+                </div>
+                <h2>{talent.name}</h2>
+                <p class="skill-cn" lang="zh-CN">{talent.cnName}</p>
+                <p>{pickLocale(talent.summary, locale)}</p>
+                {talent.poem && (
+                  <blockquote class="skill-poem muted">
+                    {pickLocale(talent.poem, locale)}
+                  </blockquote>
+                )}
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Tab 2: Constellations (Grus Nivis / 雪鹤座) -->
+      <div id="panel-constellations" role="tabpanel" aria-labelledby="tab-constellations" class="tab-panel" hidden>
+        <div class="combat-grid">
+          {
+            CONSTELLATIONS.map((c) => (
+              <article class="glass-card skill-card">
+                <div class="skill-top">
+                  <span class="chip">{c.level} · Grus Nivis</span>
+                  <span class="skill-cn" lang="zh-CN">{c.cnName}</span>
+                </div>
+                <h2>{c.name}</h2>
+                <p class="muted">{pickLocale(c.effect, locale)}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Tab 3: Builds & 2025-2026 Freeze Teams -->
+      <div id="panel-build" role="tabpanel" aria-labelledby="tab-build" class="tab-panel" hidden>
+        <div class="build-stack">
+          <div>
+            <h2>{dict.combat.weaponsTitle}</h2>
+            <div class="combat-grid">
+              {
+                WEAPONS.map((w) => (
+                  <article class="glass-card skill-card">
+                    <div class="skill-top">
+                      <span class="chip">{w.rarity} · {pickLocale(w.tag, locale)}</span>
+                    </div>
+                    <h3>{w.name}</h3>
+                    <p class="muted">{pickLocale(w.note, locale)}</p>
+                  </article>
+                ))
+              }
+            </div>
+          </div>
+
+          <article class="glass-card artifact-box">
+            <h2>{dict.combat.artifactsTitle}</h2>
+            <p class="artifact-headline">{artifactInfo.title}</p>
+            <ul class="artifact-list">
+              {artifactInfo.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+          </article>
+
+          <div>
+            <h2>{dict.combat.teamsTitle}</h2>
+            <div class="team-grid">
+              {
+                TEAM_COMPS.map((team) => (
+                  <article class="glass-card skill-card">
+                    <h3>{pickLocale(team.name, locale)}</h3>
+                    <div class="member-row">
+                      {team.members.map((m) => <span class="chip">{m}</span>)}
+                    </div>
+                    <p class="muted">{pickLocale(team.note, locale)}</p>
+                  </article>
+                ))
+              }
+            </div>
+          </div>
+
+          <article class="glass-card echo-box">
+            <span class="eyebrow">Imaginarium Theater</span>
+            <h3>{dict.combat.echoTitle}</h3>
+            <p class="muted">{pickLocale(ECHO_NOTE, locale)}</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-header {
+    max-width: 760px;
+    margin-bottom: 1.9rem;
+  }
+
+  .lead {
+    font-size: var(--text-lg);
+  }
+
+  .combat-grid,
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .skill-card {
+    padding: 1.4rem 1.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .skill-card h2 {
+    font-size: var(--text-xl);
+    margin: 0.2rem 0 0;
+  }
+
+  .skill-card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .skill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .skill-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .skill-cn {
+    font-family: var(--font-jp);
+    font-size: 0.85rem;
+    color: var(--trim);
+    margin: 0;
+  }
+
+  .skill-poem {
+    margin: 0.4rem 0 0;
+    padding-left: 0.85rem;
+    border-left: 2px solid var(--trim-soft);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+  }
+
+  .build-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .artifact-box,
+  .echo-box {
+    padding: 1.6rem 1.8rem;
+  }
+
+  .artifact-headline {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .artifact-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+  }
+
+  .member-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-block: 0.35rem;
+  }
+
+  .echo-box {
+    border-left: 3px solid var(--accent-soft);
+  }
+
+  .echo-box p {
+    margin: 0;
+  }
+
+  @media (max-width: 780px) {
+    .combat-grid,
+    .team-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-combat-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const activate = (target: HTMLButtonElement) => {
+      tabs.forEach((tab) => {
+        const selected = tab === target;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        const panelId = tab.getAttribute('aria-controls');
+        if (panelId) {
+          const panel = document.getElementById(panelId);
+          if (panel) panel.hidden = !selected;
+        }
+      });
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = tabs[(idx + 1) % tabs.length];
+          next.focus();
+          activate(next);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+          prev.focus();
+          activate(prev);
+        }
+      });
+    });
+  });
+</script>

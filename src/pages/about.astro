@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AboutView from '@/views/AboutView.astro';
+import { getDictionary } from '@/i18n';
+
+const locale = 'en';
+const dict = getDictionary(locale);
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Kamisato Ayaka',
+  alternateName: ['Shirasagi Himegimi', 'Frostflake Heron', '神里綾華', '神里绫华'],
+  affiliation: { '@type': 'Organization', name: 'Yashiro Commission (Kamisato Clan)' },
+  description: dict.about.metaDescription,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  currentRoute="/about/"
+  title={dict.about.metaTitle}
+  description={dict.about.metaDescription}
+  jsonLd={personSchema}
+>
+  <AboutView locale={locale} />
+</BaseLayout>

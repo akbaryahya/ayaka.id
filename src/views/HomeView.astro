@@ -1,0 +1,903 @@
+---
+import { Image, Picture } from 'astro:assets';
+import { getDictionary, localizedPath, pickLocale, type Locale } from '@/i18n';
+import { QUOTES, SNOW_QUOTE } from '@/data/quotes';
+import SensuDivider from '@/components/ui/SensuDivider.astro';
+import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
+
+import heroSanctuary from '@/assets/images/custom/hero-sanctuary-backdrop.jpg';
+import winterHearth from '@/assets/images/custom/winter-hearth-christmas.jpg';
+import kamisatoCrest from '@/assets/images/custom/kamisato-frost-crest.jpg';
+import springbloomPlate from '@/assets/images/custom/springbloom-botanical-plate.jpg';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+
+const serializedQuotes = QUOTES.map((q) => ({
+  id: q.id,
+  source: pickLocale(q.source, locale),
+  text: pickLocale(q.text, locale),
+  jp: q.jp || '',
+}));
+
+const bentoCards = [
+  {
+    route: '/about/',
+    eyebrow: dict.about.eyebrow,
+    title: dict.nav.about,
+    desc: dict.about.lead,
+    img: kamisatoCrest,
+    alt: 'Kamisato Clan Crest embossed gold study',
+  },
+  {
+    route: '/style/',
+    eyebrow: dict.style.eyebrow,
+    title: dict.nav.style,
+    desc: dict.style.lead,
+    img: springbloomPlate,
+    alt: 'Springbloom Missive Hanakotoba botanical plate',
+  },
+  {
+    route: '/gallery/',
+    eyebrow: dict.gallery.eyebrow,
+    title: dict.nav.gallery,
+    desc: dict.gallery.lead,
+    img: winterHearth,
+    alt: 'Snow on the Hearth winter sanctuary illustration',
+  },
+  {
+    route: '/combat/',
+    eyebrow: dict.combat.eyebrow,
+    title: dict.nav.combat,
+    desc: dict.combat.lead,
+    img: heroSanctuary,
+    alt: 'Moonlit Chinju sanctuary artwork',
+  },
+];
+---
+
+<!-- 1. Full-Viewport Shirasagi Sanctuary Hero -->
+<section class="hero-section">
+  <div class="hero-bg" aria-hidden="true">
+    <Picture
+      src={heroSanctuary}
+      formats={['avif', 'webp']}
+      widths={[640, 1024, 1344]}
+      sizes="100vw"
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+      class="hero-bg-img"
+    />
+    <div class="hero-scrim"></div>
+  </div>
+
+  <div class="hero-snowdrift" aria-hidden="true"></div>
+
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <div class="hero-meta-row">
+        <span class="eyebrow">{dict.home.heroEyebrow}</span>
+        <span class="hanko-stamp" lang="ja" aria-hidden="true">白鷺</span>
+      </div>
+
+      <h1 class="hero-title">{dict.home.heroTitle}</h1>
+      <p class="hero-subtitle">{dict.home.heroSubtitle}</p>
+
+      <blockquote class="hero-quote">
+        <p>“{pickLocale(QUOTES[0].text, locale)}”</p>
+        {QUOTES[0].jp && <footer lang="ja">{QUOTES[0].jp}</footer>}
+      </blockquote>
+
+      <div class="hero-cta-row">
+        <a href={localizedPath(locale, '/about/')} class="btn btn-primary">
+          {dict.home.ctaAbout}
+        </a>
+        <a href={localizedPath(locale, '/gallery/')} class="btn">
+          {dict.home.ctaGallery}
+        </a>
+      </div>
+    </div>
+
+    <aside class="hero-marginalia" aria-hidden="true">
+      <span class="tategaki" lang="ja">神里綾華・白鷺の姫君・雪鶴座</span>
+      <span class="hero-crest-seal">
+        <KamisatoCrestSvg size={54} />
+      </span>
+    </aside>
+  </div>
+</section>
+
+<!-- 2. Christmas & Winter Snow Mode Banner ("When It Snows") -->
+<section class="section-tight winter-hearth-section" aria-labelledby="winter-hearth-heading">
+  <div class="container">
+    <article class="glass-card winter-card">
+      <div class="winter-media">
+        <Picture
+          src={winterHearth}
+          formats={['avif', 'webp']}
+          widths={[480, 900]}
+          sizes="(max-width: 900px) 100vw, 48vw"
+          alt="Snow on the Hearth winter veranda illustration"
+          loading="eager"
+          class="winter-img"
+        />
+      </div>
+      <div class="winter-content">
+        <span
+          class="winter-badge"
+          id="winter-holiday-badge"
+          data-default={dict.season.badgeDefault}
+          data-christmas={dict.season.badgeChristmas}
+          data-newyear={dict.season.badgeNewYear}
+        >
+          ❄ {dict.season.badgeDefault}
+        </span>
+        <span class="eyebrow">{dict.season.bannerEyebrow}</span>
+        <h2 id="winter-hearth-heading">{dict.season.bannerTitle}</h2>
+        <blockquote class="winter-quote">
+          <p>“{pickLocale(SNOW_QUOTE.text, locale)}”</p>
+          <footer lang="ja">{SNOW_QUOTE.jp}</footer>
+        </blockquote>
+        <p class="muted winter-note">{dict.season.bannerNote}</p>
+        <div class="winter-actions">
+          <button
+            type="button"
+            class="btn btn-sm"
+            data-season-toggle
+            data-winter-on={dict.season.winterOn}
+            data-winter-off={dict.season.winterOff}
+            aria-pressed="true"
+          >
+            {dict.season.disableSnow}
+          </button>
+          <a href={localizedPath(locale, '/quotes/')} class="btn btn-sm btn-ghost">
+            {dict.nav.quotes} →
+          </a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="container">
+  <SensuDivider label="白鷺霜華" />
+</div>
+
+<!-- 3. Dual Theme Preview Strip -->
+<section class="section" aria-labelledby="theme-strip-heading">
+  <div class="container">
+    <div class="section-intro">
+      <span class="eyebrow">{dict.home.themeStripEyebrow}</span>
+      <h2 id="theme-strip-heading">{dict.home.themeStripTitle}</h2>
+      <p class="muted">{dict.home.themeStripDesc}</p>
+    </div>
+
+    <div class="theme-strip-grid">
+      <button type="button" class="theme-preview-card preview-radiance" data-theme-card="radiance" aria-pressed="true">
+        <span class="preview-swatches" aria-hidden="true">
+          <i style="background:#F4F8FB"></i>
+          <i style="background:#1B263B"></i>
+          <i style="background:#6C9BD2"></i>
+          <i style="background:#E89BAE"></i>
+          <i style="background:#C9A96E"></i>
+        </span>
+        <div class="preview-body">
+          <span class="preview-cn" lang="zh-CN">莹辉流华</span>
+          <h3>{dict.theme.radiance}</h3>
+          <p>{dict.theme.switchTo} {dict.theme.radiance}</p>
+        </div>
+      </button>
+
+      <button type="button" class="theme-preview-card preview-springbloom" data-theme-card="springbloom" aria-pressed="false">
+        <span class="preview-swatches" aria-hidden="true">
+          <i style="background:#FBF7F4"></i>
+          <i style="background:#2B252E"></i>
+          <i style="background:#7DAEE0"></i>
+          <i style="background:#E07E98"></i>
+          <i style="background:#C6AE8A"></i>
+        </span>
+        <div class="preview-body">
+          <span class="preview-cn" lang="zh-CN">花时来信</span>
+          <h3>{dict.theme.springbloom}</h3>
+          <p>{dict.theme.switchTo} {dict.theme.springbloom}</p>
+        </div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Bento Highlights -->
+<section class="section-tight" aria-labelledby="bento-heading">
+  <div class="container">
+    <div class="section-intro">
+      <span class="eyebrow">{dict.home.bentoEyebrow}</span>
+      <h2 id="bento-heading">{dict.home.bentoTitle}</h2>
+    </div>
+
+    <div class="bento-grid">
+      {
+        bentoCards.map((card) => (
+          <a href={localizedPath(locale, card.route)} class="glass-card bento-card reveal-on-scroll">
+            <div class="bento-thumb">
+              <Image src={card.img} widths={[420, 680]} sizes="(max-width: 760px) 100vw, 48vw" alt={card.alt} format="webp" class="bento-img" />
+            </div>
+            <div class="bento-body">
+              <span class="eyebrow">{card.eyebrow}</span>
+              <h3>{card.title}</h3>
+              <p class="muted">{card.desc}</p>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 5. Moonlight Over Chinju Forest Contrast Band -->
+<section class="section chinju-band" aria-labelledby="chinju-heading">
+  <div class="chinju-fireflies" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="container chinju-inner">
+    <div class="chinju-copy">
+      <span class="chinju-eyebrow">{dict.home.chinjuEyebrow}</span>
+      <h2 id="chinju-heading">{dict.home.chinjuTitle}</h2>
+      <p>{dict.home.chinjuBody}</p>
+      <a href={localizedPath(locale, '/about/')} class="btn chinju-btn">
+        {dict.home.chinjuCta} →
+      </a>
+    </div>
+    <div class="chinju-verse" lang="ja" aria-hidden="true">
+      <span>鎮守の森・月夜の舞</span>
+      <KamisatoCrestSvg size={64} />
+    </div>
+  </div>
+</section>
+
+<!-- 6. Birthday Countdown + Frostflake Omikuji Quote Slip -->
+<section class="section" aria-label="Birthday countdown and Frostflake Omikuji">
+  <div class="container deck-grid">
+    <!-- Birthday Countdown (Sep 28 00:00 local) -->
+    <article class="glass-card deck-card">
+      <span class="eyebrow">{dict.home.countdownEyebrow}</span>
+      <h2>{dict.home.countdownTitle}</h2>
+
+      <div
+        id="birthday-countdown"
+        class="countdown-grid"
+        data-today-msg={dict.home.countdownToday}
+      >
+        <div class="count-cell">
+          <span class="count-num" data-cd-days>—</span>
+          <span class="count-label">{dict.home.countdownDays}</span>
+        </div>
+        <div class="count-cell">
+          <span class="count-num" data-cd-hours>—</span>
+          <span class="count-label">{dict.home.countdownHours}</span>
+        </div>
+        <div class="count-cell">
+          <span class="count-num" data-cd-mins>—</span>
+          <span class="count-label">{dict.home.countdownMinutes}</span>
+        </div>
+        <div class="count-cell">
+          <span class="count-num" data-cd-secs>—</span>
+          <span class="count-label">{dict.home.countdownSeconds}</span>
+        </div>
+      </div>
+
+      <p id="birthday-today-banner" class="birthday-banner" role="status" aria-live="polite" hidden>
+        {dict.home.countdownToday}
+      </p>
+    </article>
+
+    <!-- Frostflake Omikuji Slip -->
+    <article
+      class="glass-card deck-card omikuji-card"
+      id="omikuji-widget"
+      data-quotes={JSON.stringify(serializedQuotes)}
+      data-copied-msg={dict.home.omikujiCopied}
+    >
+      <div class="omikuji-head">
+        <div>
+          <span class="eyebrow">{dict.home.omikujiEyebrow}</span>
+          <h2>{dict.home.omikujiTitle}</h2>
+        </div>
+        <span class="hanko-stamp" lang="ja" aria-hidden="true">吉霜</span>
+      </div>
+
+      <blockquote class="omikuji-quote">
+        <p id="omikuji-text">“{serializedQuotes[0].text}”</p>
+        <p id="omikuji-jp" class="omikuji-jp" lang="ja">{serializedQuotes[0].jp}</p>
+        <footer id="omikuji-source" class="muted">{serializedQuotes[0].source}</footer>
+      </blockquote>
+
+      <div class="omikuji-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="omikuji-draw-btn">
+          {dict.home.omikujiDraw}
+        </button>
+        <button type="button" class="btn btn-sm" id="omikuji-copy-btn">
+          {dict.home.omikujiCopy}
+        </button>
+        <span id="omikuji-status" class="sr-only" aria-live="polite"></span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .hero-section {
+    position: relative;
+    min-height: calc(92vh - var(--nav-height));
+    min-height: clamp(540px, 84vh, 840px);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% center;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--hero-scrim);
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+  }
+
+  .hero-copy {
+    max-width: 620px;
+  }
+
+  .hero-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-title {
+    font-size: var(--text-hero);
+    line-height: 1.02;
+    margin-bottom: 0.55rem;
+  }
+
+  .hero-subtitle {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+    color: var(--text-muted);
+    margin-bottom: 1.4rem;
+  }
+
+  .hero-quote {
+    margin: 0 0 1.85rem;
+    padding: 1rem 1.25rem;
+    border-left: 2px solid var(--trim-soft);
+    background: var(--surface);
+    backdrop-filter: blur(10px);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .hero-quote p {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .hero-quote footer {
+    font-family: var(--font-jp);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-marginalia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.1rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+
+  .hero-crest-seal {
+    color: var(--trim-soft);
+  }
+
+  /* Winter Hearth Christmas Banner */
+  .winter-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    border-color: rgba(216, 162, 94, 0.38);
+    background: linear-gradient(135deg, var(--surface-strong), var(--surface));
+  }
+
+  .winter-media {
+    min-height: 260px;
+  }
+
+  .winter-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .winter-content {
+    padding: clamp(1.4rem, 3vw, 2.3rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+
+  .winter-badge {
+    align-self: flex-start;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: rgba(216, 162, 94, 0.16);
+    border: 1px solid rgba(216, 162, 94, 0.45);
+    color: var(--trim);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .winter-quote {
+    margin: 0.35rem 0;
+    padding-left: 0.95rem;
+    border-left: 2px solid var(--trim-soft);
+  }
+
+  .winter-quote p {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .winter-quote footer {
+    font-family: var(--font-jp);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .winter-note {
+    font-size: var(--text-xs);
+    margin: 0.2rem 0 0.55rem;
+  }
+
+  .winter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  /* Theme Preview Strip */
+  .section-intro {
+    max-width: 660px;
+    margin-bottom: 1.8rem;
+  }
+
+  .theme-strip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .theme-preview-card {
+    text-align: left;
+    padding: 1.6rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-strong);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: transform 200ms var(--ease-editorial), box-shadow 200ms ease, border-color 180ms ease;
+  }
+
+  .theme-preview-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .theme-preview-card.is-active-theme {
+    border-color: var(--trim-soft);
+    box-shadow: 0 0 0 2px rgba(201, 169, 110, 0.26), var(--shadow-card);
+  }
+
+  .preview-radiance {
+    background: linear-gradient(135deg, #F4F8FB 0%, #E7F0F9 100%);
+    color: #1B263B;
+  }
+
+  .preview-springbloom {
+    background: linear-gradient(135deg, #FBF7F4 0%, #F7E9E6 100%);
+    color: #2B252E;
+  }
+
+  .preview-swatches {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .preview-swatches i {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+  }
+
+  .preview-cn {
+    font-family: var(--font-jp);
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    opacity: 0.72;
+  }
+
+  .preview-body h3 {
+    color: inherit;
+    margin: 0.2rem 0 0.35rem;
+  }
+
+  .preview-body p {
+    margin: 0;
+    font-size: var(--text-sm);
+    opacity: 0.82;
+  }
+
+  /* Bento Highlights */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+
+  .bento-card {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bento-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .bento-thumb {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+
+  .bento-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 420ms var(--ease-editorial);
+  }
+
+  .bento-card:hover .bento-img {
+    transform: scale(1.03);
+  }
+
+  .bento-body {
+    padding: 1.35rem 1.5rem 1.55rem;
+  }
+
+  .bento-body p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  /* Chinju Forest Moonlight Band */
+  .chinju-band {
+    position: relative;
+    background: radial-gradient(circle at 75% 25%, #1E365E 0%, var(--chinju-bg) 68%);
+    color: var(--chinju-text);
+    overflow: hidden;
+    margin-block: 1.5rem;
+  }
+
+  .chinju-inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) auto;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .chinju-eyebrow {
+    display: inline-block;
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9DC5EC;
+    margin-bottom: 0.65rem;
+  }
+
+  .chinju-band h2 {
+    color: var(--chinju-text);
+  }
+
+  .chinju-band p {
+    color: var(--chinju-muted);
+    max-width: 60ch;
+    margin-bottom: 1.5rem;
+  }
+
+  .chinju-btn {
+    background: rgba(235, 243, 250, 0.12);
+    color: var(--chinju-text);
+    border-color: rgba(157, 197, 236, 0.45);
+  }
+
+  .chinju-btn:hover {
+    background: #EBF3FA;
+    color: #0F1A2E;
+  }
+
+  .chinju-verse {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    color: rgba(201, 169, 110, 0.85);
+    font-family: var(--font-jp);
+    letter-spacing: 0.25em;
+    font-size: 0.85rem;
+  }
+
+  .chinju-fireflies span {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(164, 212, 255, 0.75);
+    box-shadow: 0 0 14px 4px rgba(125, 174, 224, 0.45);
+    pointer-events: none;
+  }
+
+  .chinju-fireflies span:nth-child(1) { top: 20%; left: 12%; }
+  .chinju-fireflies span:nth-child(2) { top: 68%; left: 26%; width: 4px; height: 4px; }
+  .chinju-fireflies span:nth-child(3) { top: 32%; right: 24%; }
+  .chinju-fireflies span:nth-child(4) { bottom: 22%; right: 14%; width: 5px; height: 5px; }
+  .chinju-fireflies span:nth-child(5) { top: 16%; right: 42%; width: 4px; height: 4px; }
+
+  /* Countdown + Omikuji Deck */
+  .deck-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+
+  .deck-card {
+    padding: clamp(1.5rem, 3vw, 2.1rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.1rem;
+  }
+
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .count-cell {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 0.5rem;
+    text-align: center;
+  }
+
+  .count-num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+    font-weight: 600;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count-label {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .birthday-banner {
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, rgba(108, 155, 210, 0.14), rgba(232, 155, 174, 0.16));
+    border: 1px solid var(--trim-soft);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .omikuji-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .omikuji-quote {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border-left: 2.5px solid var(--trim-soft);
+  }
+
+  .omikuji-quote p {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .omikuji-jp {
+    font-family: var(--font-jp) !important;
+    font-size: 0.82rem !important;
+    color: var(--text-muted);
+  }
+
+  .omikuji-quote footer {
+    font-size: var(--text-xs);
+  }
+
+  .omikuji-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .winter-card,
+    .theme-strip-grid,
+    .bento-grid,
+    .deck-grid,
+    .chinju-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-scrim {
+      background: var(--hero-scrim-mobile);
+    }
+
+    .hero-marginalia {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Adaptive Christmas / New Year winter badge text
+  const badge = document.getElementById('winter-holiday-badge');
+  if (badge) {
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    let label = badge.dataset.default || '';
+    if (m === 12 && d >= 24 && d <= 26) {
+      label = badge.dataset.christmas || label;
+    } else if ((m === 12 && d === 31) || (m === 1 && d <= 2)) {
+      label = badge.dataset.newyear || label;
+    }
+    badge.textContent = `❄ ${label}`;
+  }
+
+  // Live Birthday Countdown to September 28 00:00 (visitor's local clock)
+  const cdWrap = document.getElementById('birthday-countdown');
+  const todayBanner = document.getElementById('birthday-today-banner');
+  if (cdWrap) {
+    const daysEl = cdWrap.querySelector('[data-cd-days]');
+    const hoursEl = cdWrap.querySelector('[data-cd-hours]');
+    const minsEl = cdWrap.querySelector('[data-cd-mins]');
+    const secsEl = cdWrap.querySelector('[data-cd-secs]');
+
+    const updateCountdown = () => {
+      const now = new Date();
+      if (now.getMonth() === 8 && now.getDate() === 28) {
+        cdWrap.hidden = true;
+        if (todayBanner) todayBanner.hidden = false;
+        return;
+      }
+      let targetYear = now.getFullYear();
+      let target = new Date(targetYear, 8, 28, 0, 0, 0, 0);
+      if (now >= target) {
+        target = new Date(targetYear + 1, 8, 28, 0, 0, 0, 0);
+      }
+      const diff = Math.max(0, target.getTime() - now.getTime());
+      const days = Math.floor(diff / 86_400_000);
+      const hours = Math.floor((diff % 86_400_000) / 3_600_000);
+      const mins = Math.floor((diff % 3_600_000) / 60_000);
+      const secs = Math.floor((diff % 60_000) / 1000);
+
+      if (daysEl) daysEl.textContent = String(days).padStart(2, '0');
+      if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+      if (minsEl) minsEl.textContent = String(mins).padStart(2, '0');
+      if (secsEl) secsEl.textContent = String(secs).padStart(2, '0');
+    };
+
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+  }
+
+  // Interactive Frostflake Omikuji Slip
+  const omikuji = document.getElementById('omikuji-widget');
+  if (omikuji) {
+    const quotes = JSON.parse(omikuji.dataset.quotes || '[]') as {
+      text: string;
+      jp: string;
+      source: string;
+    }[];
+    let index = 0;
+    const textEl = document.getElementById('omikuji-text');
+    const jpEl = document.getElementById('omikuji-jp');
+    const srcEl = document.getElementById('omikuji-source');
+    const statusEl = document.getElementById('omikuji-status');
+    const drawBtn = document.getElementById('omikuji-draw-btn');
+    const copyBtn = document.getElementById('omikuji-copy-btn');
+
+    const renderQuote = (i: number) => {
+      const q = quotes[i];
+      if (!q) return;
+      if (textEl) textEl.textContent = `“${q.text}”`;
+      if (jpEl) {
+        jpEl.textContent = q.jp;
+        jpEl.hidden = !q.jp;
+      }
+      if (srcEl) srcEl.textContent = q.source;
+    };
+
+    drawBtn?.addEventListener('click', () => {
+      if (quotes.length < 2) return;
+      index = (index + 1) % quotes.length;
+      renderQuote(index);
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const q = quotes[index];
+      if (!q) return;
+      const payload = q.jp ? `${q.text}\n${q.jp}` : q.text;
+      try {
+        await navigator.clipboard.writeText(payload);
+        if (statusEl) statusEl.textContent = omikuji.dataset.copiedMsg || 'Copied';
+      } catch (_e) {}
+    });
+  }
+</script>

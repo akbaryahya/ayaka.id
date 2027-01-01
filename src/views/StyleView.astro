@@ -1,0 +1,490 @@
+---
+import { Image, Picture } from 'astro:assets';
+import { getDictionary, pickLocale, type Locale } from '@/i18n';
+import {
+  HANAKOTOBA_FLOWERS,
+  OUTFITS,
+  PALETTE_RADIANCE,
+  PALETTE_SPRINGBLOOM,
+} from '@/data/outfits';
+import SensuDivider from '@/components/ui/SensuDivider.astro';
+import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
+
+import heroSanctuary from '@/assets/images/custom/hero-sanctuary-backdrop.jpg';
+import springbloomPlate from '@/assets/images/custom/springbloom-botanical-plate.jpg';
+import kamisatoCrest from '@/assets/images/custom/kamisato-frost-crest.jpg';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+---
+
+<section class="section">
+  <div class="container">
+    <header class="page-header">
+      <span class="eyebrow">{dict.style.eyebrow}</span>
+      <h1>{dict.style.title}</h1>
+      <p class="lead muted">{dict.style.lead}</p>
+    </header>
+
+    <!-- 1. Interactive Outfit Showcase Tabs (Keyboard Left/Right + Sensu Reveal) -->
+    <div class="outfit-tabs" data-tabs-root>
+      <div class="tablist" role="tablist" aria-label={dict.style.showcaseTitle}>
+        {
+          OUTFITS.map((outfit, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${outfit.id}`}
+              aria-controls={`panel-${outfit.id}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              tabindex={idx === 0 ? 0 : -1}
+              class="tab-btn"
+            >
+              {pickLocale(outfit.name, locale)} · <span lang="zh-CN">{outfit.cnName}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        OUTFITS.map((outfit, idx) => (
+          <article
+            id={`panel-${outfit.id}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${outfit.id}`}
+            hidden={idx !== 0}
+            class="glass-card outfit-panel tab-panel sensu-reveal"
+          >
+            <div class="outfit-media">
+              <Picture
+                src={outfit.id === 'radiance' ? heroSanctuary : springbloomPlate}
+                formats={['avif', 'webp']}
+                widths={[540, 864]}
+                sizes="(max-width: 900px) 100vw, 45vw"
+                alt={pickLocale(outfit.name, locale)}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                class="outfit-img"
+              />
+            </div>
+
+            <div class="outfit-copy">
+              <span class="chip">{pickLocale(outfit.release, locale)}</span>
+              <h2>
+                {pickLocale(outfit.name, locale)} <span class="cn-inline" lang="zh-CN">{outfit.cnName}</span>
+              </h2>
+              <p>{pickLocale(outfit.concept, locale)}</p>
+
+              <ul class="silhouette-list">
+                {pickLocale(outfit.silhouette, locale).map((item) => <li>{item}</li>)}
+              </ul>
+
+              <p class="muted motif-note">{pickLocale(outfit.motifs, locale)}</p>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                data-theme-card={outfit.id}
+              >
+                {dict.theme.switchTo} {pickLocale(outfit.name, locale)}
+              </button>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <SensuDivider label="花言葉" />
+</div>
+
+<!-- 2. Hanakotoba Botanical Study -->
+<section class="section" aria-labelledby="hanakotoba-heading">
+  <div class="container">
+    <div class="botanical-grid">
+      <div class="glass-card plate-frame">
+        <Image
+          src={springbloomPlate}
+          widths={[520, 864]}
+          sizes="(max-width: 900px) 100vw, 420px"
+          alt="Springbloom Missive Hanakotoba watercolor botanical plate"
+          format="webp"
+          class="plate-img"
+        />
+      </div>
+
+      <div>
+        <span class="eyebrow">{dict.style.hanakotobaEyebrow}</span>
+        <h2 id="hanakotoba-heading">{dict.style.hanakotobaTitle}</h2>
+
+        <div class="flower-list">
+          {
+            HANAKOTOBA_FLOWERS.map((flower) => (
+              <article class="glass-card flower-card">
+                <span class="flower-dot" style={`background:${flower.accentHex}`} aria-hidden="true"></span>
+                <div>
+                  <h3>
+                    {pickLocale(flower.name, locale)} <span class="flower-jp" lang="ja">{flower.jp}</span>
+                  </h3>
+                  <p class="muted">{pickLocale(flower.meaning, locale)}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Kamisato Clan Crest Heraldry Study -->
+<section class="section-tight" aria-labelledby="crest-heading">
+  <div class="container">
+    <article class="glass-card crest-study">
+      <div class="crest-study-media">
+        <Image
+          src={kamisatoCrest}
+          widths={[420, 720]}
+          sizes="(max-width: 860px) 100vw, 360px"
+          alt="Authentic hexagonal Kamisato Clan Crest in embossed gold on ice-washi paper"
+          format="webp"
+          class="crest-study-img"
+        />
+      </div>
+      <div class="crest-study-copy">
+        <span class="eyebrow">{dict.style.crestEyebrow}</span>
+        <h2 id="crest-heading">{dict.style.crestTitle}</h2>
+        <p class="muted">{pickLocale(OUTFITS[0].motifs, locale)}</p>
+        <div class="svg-specimen">
+          <KamisatoCrestSvg size={54} />
+          <span class="muted">Inline Vector Mon · 6-Vertex Diamond Hexagon & 5-Petal Tsubaki</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 4. Clickable Color Palette Swatches (Copy HEX + aria-live) -->
+<section class="section" aria-labelledby="palette-heading">
+  <div class="container">
+    <span class="eyebrow">{dict.style.paletteEyebrow}</span>
+    <h2 id="palette-heading">{dict.style.paletteTitle}</h2>
+    <p class="muted">{dict.style.paletteHint}</p>
+
+    <div id="hex-copy-live" class="hex-live-banner" role="status" aria-live="polite"></div>
+
+    <div class="palette-group">
+      <h3>{dict.theme.radiance} · <span lang="zh-CN">莹辉流华</span></h3>
+      <div class="swatch-grid">
+        {
+          PALETTE_RADIANCE.map((swatch) => (
+            <button
+              type="button"
+              class="glass-card swatch-card"
+              data-copy-hex={swatch.hex}
+              data-swatch-name={pickLocale(swatch.name, locale)}
+              data-copied-template={dict.style.copiedHex}
+            >
+              <span class="swatch-color" style={`background:${swatch.hex}`} aria-hidden="true"></span>
+              <span class="swatch-info">
+                <strong>{pickLocale(swatch.name, locale)}</strong>
+                <code class="swatch-hex">{swatch.hex}</code>
+                <span class="swatch-role muted">{pickLocale(swatch.role, locale)}</span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="palette-group">
+      <h3>{dict.theme.springbloom} · <span lang="zh-CN">花时来信</span></h3>
+      <div class="swatch-grid">
+        {
+          PALETTE_SPRINGBLOOM.map((swatch) => (
+            <button
+              type="button"
+              class="glass-card swatch-card"
+              data-copy-hex={swatch.hex}
+              data-swatch-name={pickLocale(swatch.name, locale)}
+              data-copied-template={dict.style.copiedHex}
+            >
+              <span class="swatch-color" style={`background:${swatch.hex}`} aria-hidden="true"></span>
+              <span class="swatch-info">
+                <strong>{pickLocale(swatch.name, locale)}</strong>
+                <code class="swatch-hex">{swatch.hex}</code>
+                <span class="swatch-role muted">{pickLocale(swatch.role, locale)}</span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-header {
+    max-width: 760px;
+    margin-bottom: 2rem;
+  }
+
+  .lead {
+    font-size: var(--text-lg);
+  }
+
+  .outfit-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: stretch;
+  }
+
+  .outfit-media {
+    background: var(--bg-elevated);
+    min-height: 320px;
+  }
+
+  .outfit-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .outfit-copy {
+    padding: clamp(1.5rem, 3vw, 2.3rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .cn-inline {
+    font-family: var(--font-jp);
+    font-size: 0.7em;
+    color: var(--text-muted);
+    margin-left: 0.35rem;
+  }
+
+  .silhouette-list {
+    margin: 0.25rem 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: var(--text-sm);
+  }
+
+  .motif-note {
+    font-size: var(--text-sm);
+    margin: 0 0 0.4rem;
+  }
+
+  .botanical-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .plate-frame {
+    padding: 0.65rem;
+  }
+
+  .plate-img {
+    width: 100%;
+    height: auto;
+    border-radius: calc(var(--radius-md) - 0.3rem);
+  }
+
+  .flower-list {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 1.1rem;
+  }
+
+  .flower-card {
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .flower-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    margin-top: 0.38rem;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
+  }
+
+  .flower-card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .flower-jp {
+    font-family: var(--font-jp);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-left: 0.4rem;
+  }
+
+  .flower-card p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .crest-study {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .crest-study-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .crest-study-copy {
+    padding: clamp(1.5rem, 3vw, 2.2rem);
+  }
+
+  .svg-specimen {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--trim-soft);
+    font-size: var(--text-xs);
+  }
+
+  .palette-group {
+    margin-top: 1.8rem;
+  }
+
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 0.85rem;
+  }
+
+  .swatch-card {
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .swatch-color {
+    height: 82px;
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .swatch-info {
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: var(--text-xs);
+  }
+
+  .swatch-hex {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--accent);
+    user-select: all;
+  }
+
+  .hex-live-banner {
+    min-height: 1.4rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 0.35rem;
+  }
+
+  @media (max-width: 960px) {
+    .outfit-panel,
+    .botanical-grid,
+    .crest-study {
+      grid-template-columns: 1fr;
+    }
+
+    .swatch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  // Accessible keyboard tabs (ArrowLeft / ArrowRight / Home / End)
+  document.querySelectorAll<HTMLElement>('[data-tabs-root]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const activate = (target: HTMLButtonElement) => {
+      tabs.forEach((tab) => {
+        const selected = tab === target;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        const panelId = tab.getAttribute('aria-controls');
+        if (panelId) {
+          const panel = document.getElementById(panelId);
+          if (panel) panel.hidden = !selected;
+        }
+      });
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = tabs[(idx + 1) % tabs.length];
+          next.focus();
+          activate(next);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+          prev.focus();
+          activate(prev);
+        }
+      });
+    });
+  });
+
+  // Copy HEX swatches with clipboard fallback + aria-live announcement
+  const live = document.getElementById('hex-copy-live');
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-hex]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const hex = btn.dataset.copyHex || '';
+      const name = btn.dataset.swatchName || '';
+      const template = btn.dataset.copiedTemplate || 'Copied {hex}';
+      try {
+        await navigator.clipboard.writeText(hex);
+      } catch (_e) {
+        const ta = document.createElement('textarea');
+        ta.value = hex;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      if (live) {
+        live.textContent = template.replace('{hex}', hex).replace('{name}', name);
+      }
+    });
+  });
+</script>

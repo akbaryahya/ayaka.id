@@ -1,0 +1,311 @@
+---
+import { getDictionary, type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+---
+
+<canvas
+  id="sanctuary-particles"
+  class="sanctuary-canvas"
+  aria-hidden="true"
+></canvas>
+
+<button
+  type="button"
+  id="fx-pause-btn"
+  class="fx-toggle-btn"
+  data-pause-label={dict.fx.pause}
+  data-resume-label={dict.fx.resume}
+  aria-pressed="false"
+>
+  <span class="fx-dot" aria-hidden="true"></span>
+  <span data-fx-text>{dict.fx.pause}</span>
+</button>
+
+<style>
+  .sanctuary-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .fx-toggle-btn {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.46rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-strong);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+
+  .fx-toggle-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .fx-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+  }
+
+  .fx-toggle-btn[aria-pressed='true'] .fx-dot {
+    background: var(--border-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sanctuary-canvas,
+    .fx-toggle-btn {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  interface Particle {
+    x: number;
+    y: number;
+    r: number;
+    vx: number;
+    vy: number;
+    angle: number;
+    spin: number;
+    phase: number;
+    alpha: number;
+    kind: 'snow-bokeh' | 'crystal' | 'petal' | 'tsubaki';
+  }
+
+  const canvas = document.getElementById('sanctuary-particles') as HTMLCanvasElement | null;
+  const pauseBtn = document.getElementById('fx-pause-btn') as HTMLButtonElement | null;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (canvas && !reducedMotion.matches) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let rafId = 0;
+      let paused = localStorage.getItem('ayaka.fx') === 'paused';
+      let hidden = document.hidden;
+      let particles: Particle[] = [];
+
+      const isWinter = () => document.documentElement.dataset.season === 'winter';
+      const isSpringbloom = () => document.documentElement.dataset.theme === 'springbloom';
+
+      const syncButton = () => {
+        if (!pauseBtn) return;
+        pauseBtn.setAttribute('aria-pressed', String(paused));
+        const label = pauseBtn.querySelector('[data-fx-text]');
+        if (label) {
+          label.textContent = paused
+            ? pauseBtn.dataset.resumeLabel || 'Resume'
+            : pauseBtn.dataset.pauseLabel || 'Pause';
+        }
+      };
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      const spawn = (randomY: boolean): Particle => {
+        const winter = isWinter();
+        const roll = Math.random();
+        let kind: Particle['kind'];
+        if (winter) {
+          kind = roll < 0.58 ? 'snow-bokeh' : roll < 0.9 ? 'crystal' : 'tsubaki';
+        } else {
+          kind = roll < 0.55 ? 'crystal' : 'petal';
+        }
+
+        const r =
+          kind === 'snow-bokeh'
+            ? 2.2 + Math.random() * 4.4
+            : kind === 'crystal'
+              ? 3.2 + Math.random() * 4.2
+              : 4.5 + Math.random() * 4.5;
+
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -14,
+          r,
+          vx: (Math.random() - 0.35) * (winter ? 0.55 : 0.7),
+          vy: (winter ? 0.55 : 0.45) + Math.random() * (winter ? 1.15 : 0.85),
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.022,
+          phase: Math.random() * Math.PI * 2,
+          alpha:
+            kind === 'snow-bokeh'
+              ? 0.35 + Math.random() * 0.5
+              : 0.32 + Math.random() * 0.45,
+          kind,
+        };
+      };
+
+      const rebuild = () => {
+        const isMobile = width < 768;
+        const count = isWinter() ? (isMobile ? 24 : 52) : isMobile ? 16 : 34;
+        particles = Array.from({ length: count }, () => spawn(true));
+      };
+
+      const drawCrystal = (p: Particle, stroke: string) => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.1;
+        ctx.globalAlpha = p.alpha;
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -p.r);
+          ctx.moveTo(0, -p.r * 0.55);
+          ctx.lineTo(p.r * 0.28, -p.r * 0.78);
+          ctx.moveTo(0, -p.r * 0.55);
+          ctx.lineTo(-p.r * 0.28, -p.r * 0.78);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const drawPetal = (p: Particle, fill: string) => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = fill;
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r);
+        ctx.bezierCurveTo(p.r * 0.9, -p.r * 0.4, p.r * 0.75, p.r * 0.75, 0, p.r);
+        ctx.bezierCurveTo(-p.r * 0.75, p.r * 0.75, -p.r * 0.9, -p.r * 0.4, 0, -p.r);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const tick = (t: number) => {
+        if (paused || hidden) {
+          rafId = 0;
+          return;
+        }
+        ctx.clearRect(0, 0, width, height);
+        const winter = isWinter();
+        const spring = isSpringbloom();
+        const crystalColor = winter ? '#8DBBE8' : spring ? '#7DAEE0' : '#6C9BD2';
+        const petalColor = winter ? '#D85A6F' : spring ? '#E07E98' : '#E89BAE';
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const sway = Math.sin(t * 0.0009 + p.phase) * 0.35;
+          p.x += p.vx + sway;
+          p.y += p.vy;
+          p.angle += p.spin;
+
+          if (p.y > height + 18 || p.x < -24 || p.x > width + 24) {
+            particles[i] = spawn(false);
+            continue;
+          }
+
+          if (p.kind === 'snow-bokeh') {
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+            grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            grad.addColorStop(0.65, 'rgba(214, 232, 248, 0.65)');
+            grad.addColorStop(1, 'rgba(180, 212, 240, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (p.kind === 'crystal') {
+            drawCrystal(p, crystalColor);
+          } else {
+            drawPetal(p, petalColor);
+          }
+        }
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const start = () => {
+        if (!paused && !hidden && !rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      };
+
+      const stop = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        ctx.clearRect(0, 0, width, height);
+      };
+
+      resize();
+      rebuild();
+      syncButton();
+      if (!paused) start();
+
+      window.addEventListener('resize', () => {
+        resize();
+        rebuild();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        hidden = document.hidden;
+        if (hidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        } else {
+          start();
+        }
+      });
+
+      // Rebuild particles cleanly whenever user toggles Christmas/Winter Snow mode
+      window.addEventListener('ayaka:seasonchange', () => {
+        rebuild();
+        if (!paused) start();
+      });
+
+      pauseBtn?.addEventListener('click', () => {
+        paused = !paused;
+        localStorage.setItem('ayaka.fx', paused ? 'paused' : 'active');
+        syncButton();
+        if (paused) {
+          stop();
+        } else {
+          start();
+        }
+      });
+    }
+  }
+</script>

@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import GalleryView from '@/views/GalleryView.astro';
+import { getDictionary, type Locale } from '@/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'id' } }, { params: { lang: 'zh' } }];
+}
+
+const locale = Astro.params.lang as Locale;
+const dict = getDictionary(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  currentRoute="/gallery/"
+  title={dict.gallery.metaTitle}
+  description={dict.gallery.metaDescription}
+>
+  <GalleryView locale={locale} />
+</BaseLayout>

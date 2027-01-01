@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import QuotesView from '@/views/QuotesView.astro';
+import { getDictionary, type Locale } from '@/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'id' } }, { params: { lang: 'zh' } }];
+}
+
+const locale = Astro.params.lang as Locale;
+const dict = getDictionary(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  currentRoute="/quotes/"
+  title={dict.quotes.metaTitle}
+  description={dict.quotes.metaDescription}
+>
+  <QuotesView locale={locale} />
+</BaseLayout>

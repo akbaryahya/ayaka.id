@@ -1,0 +1,713 @@
+---
+import { Image } from 'astro:assets';
+import { getDictionary, pickLocale, type Locale } from '@/i18n';
+import {
+  BIODATA_ROWS,
+  GLOSSARY,
+  RELATIONSHIPS,
+  STORY_COLUMNS,
+  TRIVIA_ITEMS,
+  VOICE_ACTORS,
+} from '@/data/profile';
+import { CHRONICLE_TIMELINE } from '@/data/timeline';
+import SensuDivider from '@/components/ui/SensuDivider.astro';
+import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
+import kamisatoCrest from '@/assets/images/custom/kamisato-frost-crest.jpg';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+---
+
+<section class="section">
+  <div class="container">
+    <header class="page-header">
+      <span class="eyebrow">{dict.about.eyebrow}</span>
+      <h1>{dict.about.title}</h1>
+      <p class="lead muted">{dict.about.lead}</p>
+      <div class="glossary-strip">
+        {
+          Object.values(GLOSSARY).map((entry) => (
+            <span class="chip">
+              <abbr data-glossary title={pickLocale(entry.definition, locale)}>
+                {entry.term}
+              </abbr>
+            </span>
+          ))
+        }
+      </div>
+    </header>
+
+    <!-- Profile Card + Biodata -->
+    <div class="profile-layout">
+      <aside class="glass-card crest-aside">
+        <Image
+          src={kamisatoCrest}
+          widths={[420, 680]}
+          sizes="(max-width: 860px) 100vw, 340px"
+          alt="Embossed Kamisato Clan Crest on ice-washi paper"
+          format="webp"
+          loading="eager"
+          class="crest-photo"
+        />
+        <div class="va-box">
+          <h3>{dict.about.vaTitle}</h3>
+          <ul class="va-list">
+            {
+              VOICE_ACTORS.map((va) => (
+                <li>
+                  <span class="va-region">{va.region}</span>
+                  <span>{va.name}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+
+      <article class="glass-card biodata-card">
+        <div class="card-head">
+          <h2>{dict.about.profileTitle}</h2>
+          <span class="hanko-stamp" lang="ja" aria-hidden="true">神里</span>
+        </div>
+        <dl class="biodata-table">
+          {
+            BIODATA_ROWS.map((row) => (
+              <div class="bio-row">
+                <dt>{pickLocale(row.label, locale)}</dt>
+                <dd>{pickLocale(row.value, locale)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <SensuDivider label="雪鶴之章" />
+</div>
+
+<!-- Story & Personality Two-Column Narrative -->
+<section class="section" aria-labelledby="story-heading">
+  <div class="container">
+    <span class="eyebrow">{dict.about.storyEyebrow}</span>
+    <h2 id="story-heading">{dict.about.storyTitle}</h2>
+
+    <div class="story-grid">
+      {
+        STORY_COLUMNS.map((col) => (
+          <article class="glass-card story-card">
+            <h3>{pickLocale(col.heading, locale)}</h3>
+            {pickLocale(col.paragraphs, locale).map((p) => <p>{p}</p>)}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 2020-2026 Chronicle Timeline -->
+<section class="section-tight" aria-labelledby="timeline-heading">
+  <div class="container">
+    <span class="eyebrow">{dict.about.timelineEyebrow}</span>
+    <h2 id="timeline-heading">{dict.about.timelineTitle}</h2>
+
+    <ol class="timeline">
+      {
+        CHRONICLE_TIMELINE.map((item) => (
+          <li class="timeline-item glass-card reveal-on-scroll">
+            <div class="timeline-meta">
+              <span class="chip">{item.era}</span>
+              <span class="timeline-version">{item.version}</span>
+            </div>
+            <h3>{pickLocale(item.title, locale)}</h3>
+            <p class="muted">{pickLocale(item.detail, locale)}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- Trivia Grid -->
+<section class="section" aria-labelledby="trivia-heading">
+  <div class="container">
+    <span class="eyebrow">{dict.about.triviaEyebrow}</span>
+    <h2 id="trivia-heading">{dict.about.triviaTitle}</h2>
+
+    <div class="trivia-grid">
+      {
+        TRIVIA_ITEMS.map((item) => (
+          <article class="glass-card trivia-card">
+            <div class="trivia-top">
+              <span class="chip">{pickLocale(item.tag, locale)}</span>
+              {item.stamp && <span class="hanko-stamp" lang="ja" aria-hidden="true">{item.stamp}</span>}
+            </div>
+            <h3>{pickLocale(item.title, locale)}</h3>
+            <p class="muted">{pickLocale(item.body, locale)}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Key Relationships -->
+<section class="section-tight" aria-labelledby="relations-heading">
+  <div class="container">
+    <span class="eyebrow">{dict.about.relationsEyebrow}</span>
+    <h2 id="relations-heading">{dict.about.relationsTitle}</h2>
+
+    <div class="relations-grid">
+      {
+        RELATIONSHIPS.map((rel) => (
+          <article class="glass-card rel-card">
+            <div class="rel-crest" aria-hidden="true">
+              <KamisatoCrestSvg size={32} />
+              <span lang="ja">{rel.kanji}</span>
+            </div>
+            <h3>{pickLocale(rel.name, locale)}</h3>
+            <p class="rel-role">{pickLocale(rel.role, locale)}</p>
+            <p class="muted">{pickLocale(rel.summary, locale)}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Amakane Festival Ema Wish Plaque (Client-Side Keepsake + 2D PNG Export) -->
+<section class="section" aria-labelledby="ema-heading">
+  <div class="container">
+    <article
+      class="glass-card ema-section"
+      id="ema-builder"
+      data-saved-msg={dict.about.emaSavedStatus}
+      data-downloaded-msg={dict.about.emaDownloadedStatus}
+    >
+      <div class="ema-form-col">
+        <span class="eyebrow">{dict.about.emaEyebrow}</span>
+        <h2 id="ema-heading">{dict.about.emaTitle}</h2>
+        <p class="muted">{dict.about.emaDesc}</p>
+
+        <label class="ema-label">
+          <textarea
+            id="ema-wish-input"
+            rows="3"
+            maxlength="110"
+            placeholder={dict.about.emaPlaceholder}
+          ></textarea>
+        </label>
+
+        <label class="ema-label">
+          <input
+            type="text"
+            id="ema-author-input"
+            maxlength="32"
+            placeholder={dict.about.emaAuthorPlaceholder}
+          />
+        </label>
+
+        <div class="ema-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="ema-save-btn">
+            {dict.about.emaSave}
+          </button>
+          <button type="button" class="btn btn-sm" id="ema-download-btn">
+            {dict.about.emaDownload}
+          </button>
+          <button type="button" class="btn btn-sm btn-ghost" id="ema-reset-btn">
+            {dict.about.emaReset}
+          </button>
+        </div>
+        <p id="ema-status" class="ema-status muted" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="ema-preview-col">
+        <div class="ema-plaque">
+          <div class="ema-cord" aria-hidden="true"></div>
+          <div class="ema-plaque-head">
+            <span class="ema-crest-icon"><KamisatoCrestSvg size={32} /></span>
+            <span class="ema-jp" lang="ja">甘金島祭・絵馬</span>
+            <span class="hanko-stamp" lang="ja" aria-hidden="true">白鷺</span>
+          </div>
+          <p id="ema-preview-text" class="ema-preview-text">
+            May gentle snow and clear moonlight guide every step of the White Heron.
+          </p>
+          <p id="ema-preview-author" class="ema-preview-author">— Traveler</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .page-header {
+    max-width: 760px;
+    margin-bottom: 2.2rem;
+  }
+
+  .lead {
+    font-size: var(--text-lg);
+  }
+
+  .glossary-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .crest-aside {
+    overflow: hidden;
+  }
+
+  .crest-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .va-box {
+    padding: 1.25rem 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .va-box h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .va-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.45rem;
+    font-size: var(--text-sm);
+  }
+
+  .va-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .va-region {
+    font-weight: 700;
+    color: var(--trim);
+  }
+
+  .biodata-card {
+    padding: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+  }
+
+  .biodata-table {
+    margin: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .bio-row {
+    display: grid;
+    grid-template-columns: minmax(130px, 190px) minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+
+  .bio-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .bio-row dt {
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .bio-row dd {
+    margin: 0;
+  }
+
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem;
+    margin-top: 1.2rem;
+  }
+
+  .story-card {
+    padding: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    display: grid;
+    gap: 1rem;
+    position: relative;
+  }
+
+  .timeline-item {
+    padding: 1.3rem 1.5rem;
+    border-left: 3px solid var(--trim-soft);
+  }
+
+  .timeline-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .timeline-version {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .timeline-item p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .trivia-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.2rem;
+  }
+
+  .trivia-card {
+    padding: 1.35rem 1.45rem;
+  }
+
+  .trivia-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+  }
+
+  .trivia-card p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .relations-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.15rem;
+    margin-top: 1.2rem;
+  }
+
+  .rel-card {
+    padding: 1.35rem;
+  }
+
+  .rel-crest {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--trim-soft);
+    font-family: var(--font-jp);
+    font-weight: 600;
+    margin-bottom: 0.65rem;
+  }
+
+  .rel-role {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .rel-card p:last-child {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  /* Ema Wish Plaque */
+  .ema-section {
+    padding: clamp(1.5rem, 3.2vw, 2.3rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .ema-form-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ema-label textarea,
+  .ema-label input {
+    width: 100%;
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-solid);
+    resize: vertical;
+  }
+
+  .ema-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .ema-status {
+    min-height: 1.3em;
+    font-size: var(--text-xs);
+    margin: 0;
+  }
+
+  .ema-plaque {
+    position: relative;
+    padding: 1.75rem 1.65rem 1.5rem;
+    background: linear-gradient(180deg, #F6E9D2 0%, #EAD6B3 100%);
+    color: #2B2118;
+    border: 2px solid #B8935B;
+    border-radius: 12px;
+    clip-path: polygon(50% 0%, 100% 14%, 100% 100%, 0% 100%, 0% 14%);
+    box-shadow: 0 18px 34px -18px rgba(43, 33, 24, 0.35);
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+  }
+
+  .ema-cord {
+    width: 12px;
+    height: 12px;
+    margin: 0 auto 0.2rem;
+    border-radius: 50%;
+    background: #B83A4B;
+    box-shadow: 0 0 0 3px rgba(184, 58, 75, 0.25);
+  }
+
+  .ema-plaque-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .ema-crest-icon {
+    color: #8F6B32;
+  }
+
+  .ema-jp {
+    font-family: var(--font-jp);
+    font-size: 0.85rem;
+    letter-spacing: 0.22em;
+    color: #6B4F28;
+  }
+
+  .ema-preview-text {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.38;
+    margin: 0;
+    color: #2B2118;
+    word-break: break-word;
+  }
+
+  .ema-preview-author {
+    text-align: right;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: #5E4730;
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .profile-layout,
+    .story-grid,
+    .ema-section {
+      grid-template-columns: 1fr;
+    }
+
+    .trivia-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .relations-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .trivia-grid,
+    .relations-grid,
+    .bio-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const builder = document.getElementById('ema-builder');
+  const wishInput = document.getElementById('ema-wish-input') as HTMLTextAreaElement | null;
+  const authorInput = document.getElementById('ema-author-input') as HTMLInputElement | null;
+  const previewText = document.getElementById('ema-preview-text');
+  const previewAuthor = document.getElementById('ema-preview-author');
+  const statusEl = document.getElementById('ema-status');
+
+  const DEFAULT_WISH = 'May gentle snow and clear moonlight guide every step of the White Heron.';
+
+  if (builder && wishInput && authorInput && previewText && previewAuthor) {
+    const syncPreview = () => {
+      const wish = wishInput.value.trim() || DEFAULT_WISH;
+      const author = authorInput.value.trim() || 'Traveler';
+      previewText.textContent = wish;
+      previewAuthor.textContent = `— ${author}`;
+    };
+
+    try {
+      const saved = localStorage.getItem('ayaka.ema');
+      if (saved) {
+        const parsed = JSON.parse(saved) as { wish?: string; author?: string };
+        if (parsed.wish) wishInput.value = parsed.wish;
+        if (parsed.author) authorInput.value = parsed.author;
+        syncPreview();
+      }
+    } catch (_e) {}
+
+    wishInput.addEventListener('input', syncPreview);
+    authorInput.addEventListener('input', syncPreview);
+
+    document.getElementById('ema-save-btn')?.addEventListener('click', () => {
+      try {
+        localStorage.setItem(
+          'ayaka.ema',
+          JSON.stringify({ wish: wishInput.value.trim(), author: authorInput.value.trim() })
+        );
+        if (statusEl) statusEl.textContent = builder.dataset.savedMsg || 'Saved locally.';
+      } catch (_e) {}
+    });
+
+    document.getElementById('ema-reset-btn')?.addEventListener('click', () => {
+      wishInput.value = '';
+      authorInput.value = '';
+      try {
+        localStorage.removeItem('ayaka.ema');
+      } catch (_e) {}
+      syncPreview();
+      if (statusEl) statusEl.textContent = '';
+    });
+
+    document.getElementById('ema-download-btn')?.addEventListener('click', () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 960;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Background washi paper
+      ctx.fillStyle = '#F4F8FB';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Wooden pentagon ema plaque
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(480, 48);
+      ctx.lineTo(890, 145);
+      ctx.lineTo(890, 545);
+      ctx.lineTo(70, 545);
+      ctx.lineTo(70, 145);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 50, 0, 550);
+      grad.addColorStop(0, '#F7EBD5');
+      grad.addColorStop(1, '#E6CFA8');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#B8935B';
+      ctx.stroke();
+      ctx.restore();
+
+      // Vermilion cord knot
+      ctx.fillStyle = '#B83A4B';
+      ctx.beginPath();
+      ctx.arc(480, 92, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Header text
+      ctx.fillStyle = '#6B4F28';
+      ctx.font = '600 22px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AYAKA.ID · AMAKANE FESTIVAL EMA · 甘金島祭', 480, 178);
+
+      // Wrapped wish text
+      const wish = wishInput.value.trim() || DEFAULT_WISH;
+      ctx.fillStyle = '#2B2118';
+      ctx.font = '600 32px Georgia, serif';
+      const words = wish.split(/\s+/);
+      const lines: string[] = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > 700 && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      lines.slice(0, 5).forEach((l, idx) => {
+        ctx.fillText(l, 480, 265 + idx * 46);
+      });
+
+      // Signature
+      const author = authorInput.value.trim() || 'Traveler';
+      ctx.fillStyle = '#5E4730';
+      ctx.font = '500 22px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`— ${author}`, 835, 502);
+
+      // Hanko seal box
+      ctx.strokeStyle = '#B83A4B';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(112, 456, 46, 54);
+      ctx.fillStyle = '#B83A4B';
+      ctx.font = '700 20px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('白', 135, 479);
+      ctx.fillText('鷺', 135, 502);
+
+      const link = document.createElement('a');
+      link.download = 'ayaka-amakane-ema.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      if (statusEl) statusEl.textContent = builder.dataset.downloadedMsg || 'Downloaded.';
+    });
+  }
+</script>

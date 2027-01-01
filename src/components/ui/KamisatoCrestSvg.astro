@@ -1,0 +1,56 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+  decorative?: boolean;
+}
+
+const { size = 32, class: className = '', decorative = true } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 120 120"
+  fill="none"
+  class={className}
+  aria-hidden={decorative ? 'true' : undefined}
+  role={decorative ? undefined : 'img'}
+>
+  <!-- 6 diamond vertices of the official Kamisato hexagonal kamon -->
+  <g fill="currentColor">
+    <polygon points="60,6 66.5,17 60,25.5 53.5,17" />
+    <polygon points="60,114 66.5,103 60,94.5 53.5,103" />
+    <polygon points="13,33 24,34 27.5,42.5 16.5,42.5" />
+    <polygon points="107,33 96,34 92.5,42.5 103.5,42.5" />
+    <polygon points="13,87 24,86 27.5,77.5 16.5,77.5" />
+    <polygon points="107,87 96,86 92.5,77.5 103.5,77.5" />
+  </g>
+  <!-- Double-lined vertical hexagon -->
+  <polygon
+    points="60,17 97,38.5 97,81.5 60,103 23,81.5 23,38.5"
+    stroke="currentColor"
+    stroke-width="2.8"
+    fill="none"
+  />
+  <polygon
+    points="60,24.5 90.5,42.2 90.5,77.8 60,95.5 29.5,77.8 29.5,42.2"
+    stroke="currentColor"
+    stroke-width="1.9"
+    fill="none"
+  />
+  <!-- Minimalist 5-petal tsubaki camellia & ribbed stamen center -->
+  <g fill="currentColor">
+    <path d="M57,37.5 C45.5,35.5 36.5,42.5 34.5,51 C40.5,56.5 48.5,58.5 52.8,55.2 C51.8,48.2 54.8,43.8 58,41.8 C59,39.8 58,37.8 57,37.5 Z" />
+    <path d="M63,37.5 C74.5,35.5 83.5,42.5 85.5,51 C79.5,56.5 71.5,58.5 67.2,55.2 C68.2,48.2 65.2,43.8 62,41.8 C61,39.8 62,37.8 63,37.5 Z" />
+    <path d="M32.5,55.2 C29.5,66.5 35.8,76.5 45,80.5 C46.2,73.5 48.2,68.2 52.2,65 C45,62 38.8,58.2 32.5,55.2 Z" />
+    <path d="M87.5,55.2 C90.5,66.5 84.2,76.5 75,80.5 C73.8,73.5 71.8,68.2 67.8,65 C75,62 81.2,58.2 87.5,55.2 Z" />
+    <ellipse cx="60" cy="77.2" rx="14.2" ry="11.6" />
+    <ellipse cx="60" cy="51.2" rx="9.2" ry="5.6" />
+    <polygon points="52.2,58 54.6,58.6 55.8,64.8 53.7,64.8" />
+    <polygon points="56.6,59.1 59.1,59.3 59.3,64.8 57.3,64.8" />
+    <polygon points="60.9,59.3 63.4,59.1 62.7,64.8 60.7,64.8" />
+    <polygon points="65.4,58.6 67.8,58 66.3,64.8 64.2,64.8" />
+  </g>
+</svg>

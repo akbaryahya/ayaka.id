@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeView from '@/views/HomeView.astro';
+import { getDictionary } from '@/i18n';
+
+const locale = 'en';
+const dict = getDictionary(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  currentRoute="/"
+  title={dict.home.metaTitle}
+  description={dict.home.metaDescription}
+>
+  <HomeView locale={locale} />
+</BaseLayout>

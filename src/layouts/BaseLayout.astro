@@ -1,0 +1,263 @@
+---
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/600-italic.css';
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/shippori-mincho/500.css';
+import '@/styles/tokens.css';
+import '@/styles/themes.css';
+import '@/styles/winter-season.css';
+import '@/styles/global.css';
+
+import {
+  getAlternates,
+  getDictionary,
+  LOCALE_META,
+  LOCALES,
+  SITE_URL,
+  type Locale,
+} from '@/i18n';
+import Navbar from '@/components/layout/Navbar.astro';
+import Footer from '@/components/layout/Footer.astro';
+import SakuraFrostCanvas from '@/components/effects/SakuraFrostCanvas.astro';
+
+interface Props {
+  locale: Locale;
+  currentRoute: string;
+  title: string;
+  description: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { locale, currentRoute, title, description, jsonLd } = Astro.props;
+const dict = getDictionary(locale);
+const meta = LOCALE_META[locale];
+const alternates = getAlternates(currentRoute);
+const canonicalUrl = alternates[locale];
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'ayaka.id',
+  url: SITE_URL,
+  inLanguage: ['en', 'id', 'zh-CN'],
+  description,
+};
+---
+
+<!doctype html>
+<html lang={meta.htmlLang} data-theme="radiance" data-season="default">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    {
+      LOCALES.map((loc) => (
+        <link rel="alternate" hreflang={LOCALE_META[loc].htmlLang} href={alternates[loc]} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={alternates['x-default']} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ayaka.id" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={meta.ogLocale} />
+    {
+      LOCALES.filter((loc) => loc !== locale).map((loc) => (
+        <meta property="og:locale:alternate" content={LOCALE_META[loc].ogLocale} />
+      ))
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <!-- Zero-flash boot: theme, Christmas/Winter Snow season window (Dec 15 - Jan 7), and locale hint -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var savedTheme = localStorage.getItem('ayaka.theme');
+          root.dataset.theme = savedTheme === 'springbloom' ? 'springbloom' : 'radiance';
+
+          var params = new URLSearchParams(window.location.search);
+          var seasonParam = params.get('season');
+          var now = new Date();
+          var month = now.getMonth() + 1;
+          var day = now.getDate();
+          var inHolidayWindow = (month === 12 && day >= 15) || (month === 1 && day <= 7);
+
+          var resolvedSeason = 'default';
+          if (seasonParam === 'christmas' || seasonParam === 'winter') {
+            resolvedSeason = 'winter';
+          } else if (seasonParam === 'default' || seasonParam === 'off') {
+            resolvedSeason = 'default';
+          } else {
+            var savedSeason = localStorage.getItem('ayaka.season');
+            if (savedSeason === 'winter' || savedSeason === 'default') {
+              resolvedSeason = savedSeason;
+            } else if (inHolidayWindow) {
+              resolvedSeason = 'winter';
+            }
+          }
+          root.dataset.season = resolvedSeason;
+
+          // Client-side language convenience redirect on "/" only when user has no preference
+          if (
+            window.location.pathname === '/' &&
+            !navigator.webdriver &&
+            params.get('nolang') !== '1' &&
+            !localStorage.getItem('ayaka.lang')
+          ) {
+            var browserLang = (navigator.language || '').toLowerCase();
+            if (browserLang.startsWith('id')) {
+              window.location.replace('/id/');
+            } else if (browserLang.startsWith('zh')) {
+              window.location.replace('/zh/');
+            }
+          }
+        } catch (_e) {
+          root.dataset.theme = 'radiance';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{dict.skipToContent}</a>
+    <SakuraFrostCanvas locale={locale} />
+    <Navbar locale={locale} currentRoute={currentRoute} />
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer locale={locale} currentRoute={currentRoute} />
+
+    <!-- Shared progressive shell controls: theme toggle, Christmas Snow toggle, dialogs, Senho shimmer -->
+    <script>
+      const root = document.documentElement;
+
+      const syncThemeButtons = () => {
+        const current = root.dataset.theme === 'springbloom' ? 'springbloom' : 'radiance';
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+          const label = btn.querySelector('[data-theme-label]');
+          if (label) {
+            label.textContent =
+              current === 'springbloom'
+                ? btn.dataset.springbloom || 'Springbloom'
+                : btn.dataset.radiance || 'Radiance';
+          }
+        });
+        document.querySelectorAll<HTMLElement>('[data-theme-card]').forEach((card) => {
+          const isActive = card.dataset.themeCard === current;
+          card.setAttribute('aria-pressed', String(isActive));
+          card.classList.toggle('is-active-theme', isActive);
+        });
+      };
+
+      const setTheme = (next: 'radiance' | 'springbloom') => {
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('ayaka.theme', next);
+        } catch (_e) {}
+        syncThemeButtons();
+        window.dispatchEvent(new CustomEvent('ayaka:themechange', { detail: next }));
+      };
+
+      const syncSeasonButtons = () => {
+        const active = root.dataset.season === 'winter';
+        document.querySelectorAll<HTMLButtonElement>('[data-season-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(active));
+          const label = btn.querySelector('[data-season-label]');
+          if (label) {
+            label.textContent = active
+              ? btn.dataset.winterOn || 'Winter Snow'
+              : btn.dataset.winterOff || 'Frost & Sakura';
+          }
+        });
+      };
+
+      const setSeason = (next: 'winter' | 'default') => {
+        root.dataset.season = next;
+        try {
+          localStorage.setItem('ayaka.season', next);
+        } catch (_e) {}
+        syncSeasonButtons();
+        window.dispatchEvent(new CustomEvent('ayaka:seasonchange', { detail: next }));
+      };
+
+      syncThemeButtons();
+      syncSeasonButtons();
+
+      document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = root.dataset.theme === 'springbloom' ? 'radiance' : 'springbloom';
+          setTheme(next);
+        });
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-theme-card]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const target = card.dataset.themeCard === 'springbloom' ? 'springbloom' : 'radiance';
+          setTheme(target);
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-season-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = root.dataset.season === 'winter' ? 'default' : 'winter';
+          setSeason(next);
+        });
+      });
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang-choice]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const chosen = link.dataset.langChoice;
+          if (chosen) {
+            try {
+              localStorage.setItem('ayaka.lang', chosen);
+            } catch (_e) {}
+          }
+        });
+      });
+
+      // Mobile menu & legal native <dialog> controls
+      const bindDialog = (openId: string, closeId: string, dialogId: string) => {
+        const openBtn = document.getElementById(openId);
+        const closeBtn = document.getElementById(closeId);
+        const dialog = document.getElementById(dialogId) as HTMLDialogElement | null;
+        if (!dialog) return;
+
+        openBtn?.addEventListener('click', () => dialog.showModal());
+        closeBtn?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      };
+
+      bindDialog('mobile-menu-open', 'mobile-menu-close', 'mobile-nav-dialog');
+      bindDialog('legal-dialog-open', 'legal-dialog-close', 'legal-dialog');
+
+      // Senho pointer shimmer coordinates on editorial glass cards
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLElement>('.glass-card').forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

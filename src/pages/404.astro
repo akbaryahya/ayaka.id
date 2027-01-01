@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDictionary, localizedPath, LOCALES, LOCALE_META } from '@/i18n';
+import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
+
+const locale = 'en';
+const dict = getDictionary(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  currentRoute="/"
+  title={dict.notFound.title}
+  description={dict.notFound.body}
+>
+  <section class="section">
+    <div class="container not-found-box">
+      <div class="glass-card not-found-card">
+        <span class="nf-crest"><KamisatoCrestSvg size={64} /></span>
+        <h1>{dict.notFound.title}</h1>
+        <p class="muted">{dict.notFound.body}</p>
+        <div class="nf-links">
+          {
+            LOCALES.map((loc) => (
+              <a href={localizedPath(loc, '/')} class:list={['btn', { 'btn-primary': loc === 'en' }]}>
+                {LOCALE_META[loc].nativeLabel} — {getDictionary(loc).notFound.backHome}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-box {
+    max-width: 680px;
+    text-align: center;
+  }
+
+  .not-found-card {
+    padding: clamp(2rem, 4vw, 3.2rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .nf-crest {
+    color: var(--trim-soft);
+  }
+
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 0.65rem;
+  }
+</style>

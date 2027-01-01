@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import QuotesView from '@/views/QuotesView.astro';
+import { getDictionary } from '@/i18n';
+
+const locale = 'en';
+const dict = getDictionary(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  currentRoute="/quotes/"
+  title={dict.quotes.metaTitle}
+  description={dict.quotes.metaDescription}
+>
+  <QuotesView locale={locale} />
+</BaseLayout>

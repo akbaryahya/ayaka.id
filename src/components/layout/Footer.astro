@@ -1,0 +1,240 @@
+---
+import { getDictionary, localizedPath, LOCALES, LOCALE_META, type Locale } from '@/i18n';
+import KamisatoCrestSvg from '@/components/ui/KamisatoCrestSvg.astro';
+
+interface Props {
+  locale: Locale;
+  currentRoute: string;
+}
+
+const { locale, currentRoute } = Astro.props;
+const dict = getDictionary(locale);
+
+const footerLinks = [
+  { route: '/', label: dict.nav.home },
+  { route: '/about/', label: dict.nav.about },
+  { route: '/style/', label: dict.nav.style },
+  { route: '/gallery/', label: dict.nav.gallery },
+  { route: '/combat/', label: dict.nav.combat },
+  { route: '/quotes/', label: dict.nav.quotes },
+];
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="footer-crest">
+          <KamisatoCrestSvg size={36} />
+        </span>
+        <div>
+          <p class="footer-title">ayaka.id</p>
+          <p class="footer-tagline muted">{dict.siteTagline}</p>
+        </div>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer navigation">
+        {
+          footerLinks.map((item) => (
+            <a href={localizedPath(locale, item.route)}>{item.label}</a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <div class="footer-controls">
+      <div class="footer-langs">
+        {
+          LOCALES.map((loc) => (
+            <a
+              href={localizedPath(loc, currentRoute)}
+              class:list={['chip', { 'is-active': loc === locale }]}
+              data-lang-choice={loc}
+            >
+              {LOCALE_META[loc].nativeLabel}
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="footer-actions">
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-season-toggle
+          data-winter-on={dict.season.winterOn}
+          data-winter-off={dict.season.winterOff}
+          aria-pressed="false"
+        >
+          <span data-season-label>{dict.season.winterOff}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-theme-toggle
+          data-radiance={dict.theme.radianceShort}
+          data-springbloom={dict.theme.springbloomShort}
+        >
+          <span data-theme-label>{dict.theme.radianceShort}</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="legal-dialog-open">
+          {dict.footer.legalButton}
+        </button>
+        <a
+          href="https://github.com/akbaryahya/ayaka.id"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-sm btn-ghost"
+        >
+          {dict.footer.sourceRepo}
+        </a>
+      </div>
+    </div>
+
+    <p class="footer-disclaimer">{dict.footer.disclaimer}</p>
+    <p class="footer-meta muted">{dict.footer.builtWith}</p>
+  </div>
+</footer>
+
+<dialog id="legal-dialog" class="editorial-dialog" aria-labelledby="legal-dialog-title">
+  <div class="legal-body">
+    <div class="legal-head">
+      <h2 id="legal-dialog-title">{dict.legal.title}</h2>
+      <button type="button" class="btn btn-sm" id="legal-dialog-close">{dict.legal.close}</button>
+    </div>
+
+    <h3>{dict.legal.nonCommercialTitle}</h3>
+    <p>{dict.footer.disclaimer}</p>
+
+    <h3>{dict.legal.assetsTitle}</h3>
+    <p>{dict.legal.assetsBody}</p>
+
+    <h3>{dict.legal.contactTitle}</h3>
+    <p>{dict.legal.contactBody}</p>
+  </div>
+</dialog>
+
+<style>
+  .site-footer {
+    margin-top: 3.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elevated);
+    padding-block: 2.75rem 2.25rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .footer-crest {
+    color: var(--trim-soft);
+  }
+
+  .footer-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .footer-tagline {
+    margin: 0;
+    font-size: var(--text-xs);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+
+  .footer-links a:hover {
+    color: var(--text);
+  }
+
+  .footer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.9rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--border);
+  }
+
+  .footer-langs,
+  .footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .footer-langs a {
+    text-decoration: none;
+  }
+
+  .footer-langs a.is-active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .footer-disclaimer {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 82ch;
+  }
+
+  .footer-meta {
+    margin: 0;
+    font-size: var(--text-xs);
+  }
+
+  .legal-body {
+    padding: 1.75rem;
+  }
+
+  .legal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .legal-body h2 {
+    font-size: var(--text-xl);
+    margin: 0;
+  }
+
+  .legal-body h3 {
+    font-size: 1.05rem;
+    margin-top: 1.15rem;
+    margin-bottom: 0.35rem;
+  }
+</style>
